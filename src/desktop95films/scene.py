@@ -596,15 +596,16 @@ def _syntax(error: yaml.MarkedYAMLError, written: str) -> Mistake:
     line, said, rows = mark.line + 1 if mark else 1, error.problem or "", written.split("\n")
     row = rows[line - 1] if line <= len(rows) else ""
     before = next((n for n in range(line - 1, 0, -1) if rows[n - 1].strip()), 1)
+    above = rows[before - 1].rstrip()
     if "\t" in row[: _depth(row)]:
         return Mistake(line, "the line begins with a tab", "YAML knows only spaces: use two spaces for every level.")
     if "expected ',' or" in said and error.context_mark:
         line = error.context_mark.line + 1  # where the bracket was opened
     if "end of stream" in said and error.context_mark:
         return Mistake(error.context_mark.line + 1, "a quote is opened here and not closed", "Write the closing quote.")
-    if "mapping values" in said and re.match(r"\s*(- )?\w+:\S", rows[before - 1]):
+    if "mapping values" in said and re.match(r"\s*(- )?\w+:\S", above):
         return Mistake(before, "there is no space behind the colon", "Write 'name: value', with a space.")
-    if "mapping values" in said and _depth(row) > _depth(rows[before - 1]):
+    if "mapping values" in said and _depth(row) > _depth(above) and not above.endswith(":"):
         return Mistake(line, "the line begins deeper than the one above it, which has a value already", SAME_LEVEL)
     if "could not find expected ':'" in said:
         remedy = "Write 'name: value', with a space behind the colon. A text after | begins two spaces deeper."
