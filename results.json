@@ -64,7 +64,8 @@
     0.82,
     0.81,
     0.81
-   ]
+   ],
+   "bytes_of_the_river_film": 2320350
   },
   "webp_partial_frames": {
    "bytes": 703048,
@@ -129,7 +130,8 @@
     7.78,
     8.08,
     8.37
-   ]
+   ],
+   "bytes_of_the_river_film": 1431752
   },
   "avif_setparams": {
    "primaries": 1,
@@ -255,6 +257,54 @@
    "desktop_error": 0.008,
    "desktop_wrong_percent": 0.028,
    "photo_psnr": 39.0
+  }
+ },
+ "files": {
+  "release.yaml": {
+   "seconds": 10.5,
+   "frames": 105,
+   "size": [
+    1280,
+    680
+   ],
+   "ms_to_draw_a_frame": 76.1,
+   "files": {
+    "webp_lossless": {
+     "bytes": 18466,
+     "seconds_to_write": 7.7,
+     "desktop_error": 0.0,
+     "desktop_wrong_percent": 0.0
+    },
+    "avif": {
+     "bytes": 58297,
+     "seconds_to_write": 9.3,
+     "desktop_error": 0.706,
+     "desktop_wrong_percent": 1.585
+    },
+    "gif": {
+     "bytes": 138837,
+     "seconds_to_write": 45.3,
+     "desktop_error": 0.0,
+     "desktop_wrong_percent": 0.0
+    },
+    "gif_half": {
+     "bytes": 91904,
+     "seconds_to_write": 59.6
+    },
+    "avif_444": {
+     "bytes": 24756,
+     "seconds_to_write": 37.3,
+     "desktop_error": 0.483,
+     "desktop_wrong_percent": 0.0
+    }
+   }
+  },
+  "readme": {
+   "banner.avif": 2432352,
+   "banner.webp": 3649772,
+   "kinds.avif": 2023290,
+   "kinds.webp": 3882346,
+   "schemes.webp": 62286
   }
  }
 }

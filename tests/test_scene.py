@@ -6,6 +6,7 @@ import pytest
 
 from desktop95films import SceneError, load
 from desktop95films.scene import EXTRA, STEPS, WINDOW
+from desktop95films.timeline import Timeline
 
 GOOD = """\
 desktop:
@@ -116,3 +117,14 @@ def test_every_key_and_step_is_in_the_readme():
         text = (root / name).read_text(encoding="utf-8")
         for key in {*WINDOW, *EXTRA, *STEPS, *(k for keys in EXTRA.values() for k in keys)}:
             assert f"`{key}" in text, f"{name} does not explain {key}"
+
+
+@pytest.mark.parametrize("name", ["README.md", "README.pl.md"])
+def test_readme_shows_the_file_of_the_banner(name):
+    root = Path(__file__).resolve().parents[1]
+    assert (root / "examples" / "header.yaml").read_text(encoding="utf-8") in (root / name).read_text(encoding="utf-8")
+
+
+def test_examples_have_no_mistakes_and_no_notes():
+    for path in (Path(__file__).resolve().parents[1] / "examples").glob("*.yaml"):
+        assert Timeline(load(path)).notes() == [], path.name

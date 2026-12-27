@@ -1,6 +1,6 @@
 """Sizes, times and errors of every format, written to results.json.
 
-python tools/measure.py files       the two example films in all formats, whole files
+python tools/measure.py files       the example without photos in all formats, sizes of the files in the README
 python tools/measure.py quality     AVIF, WebP and GIF at several qualities, four seconds of the first film
 python tools/measure.py faults      partial WebP frames, AVIF without colour tags, uneven letters
 """
@@ -74,45 +74,43 @@ def errors(part: Part, path: Path, step: int = 5) -> dict[str, float]:
     return out
 
 
-def one(part: Part, name: str, write: Callable[[Path], None], fps_step: int = 1) -> dict[str, float]:
+def one(part: Part, name: str, write: Callable[[Path], None]) -> dict[str, float]:
     """Writes one file, measures it and throws it away."""
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / name
         begin = time.perf_counter()
         write(path)
         out = {"bytes": path.stat().st_size, "seconds_to_write": round(time.perf_counter() - begin, 1)}
-        if fps_step == 1 and "half" not in name:
+        if "half" not in name:
             out |= errors(part, path)
     print(f"{name:28}{out}", flush=True)
     return out
 
 
 def files() -> dict:
-    out = {}
-    for scene in ("header", "release"):
-        movie = Movie(load(ROOT / "examples" / f"{scene}.yaml"))
-        movie.frame(len(movie) - 1)  # loads the film
-        begin = time.perf_counter()
-        part = Part(movie)
-        draw = (time.perf_counter() - begin) / len(movie)
-        rows = {
-            "avif": one(part, "a.avif", lambda p, m=part: encode.write_avif(m, p)),
-            "gif": one(part, "e.gif", lambda p, m=part: encode.write_gif(m, p)),
-            "gif_half": one(part, "half.gif", lambda p, m=part: encode.write_gif(m, p, half=True)),
-        }
-        if movie.has_photos:
-            rows["webp_5fps"] = one(part, "c.webp", lambda p, m=part: encode.write_webp(encode.Fewer(m, 5), p, 60), 2)
-        else:
-            rows["avif_444"] = one(part, "b.avif", lambda p, m=part: encode.write_avif(m, p, chroma="444"))
-            rows["webp_lossless"] = one(part, "d.webp", lambda p, m=part: encode.write_webp(m, p, lossless=True))
-        out[scene] = {
+    """The whole film without photos in every format, and the files of the README as they are."""
+    movie = Movie(load(ROOT / "examples" / "release.yaml"))
+    begin = time.perf_counter()
+    part = Part(movie)
+    draw = (time.perf_counter() - begin) / len(movie)
+    rows = {
+        "webp_lossless": one(part, "a.webp", lambda p: encode.write_webp(part, p, lossless=True)),
+        "avif": one(part, "a.avif", lambda p: encode.write_avif(part, p)),
+        "gif": one(part, "a.gif", lambda p: encode.write_gif(part, p)),
+        "gif_half": one(part, "half.gif", lambda p: encode.write_gif(part, p, half=True)),
+        "avif_444": one(part, "b.avif", lambda p: encode.write_avif(part, p, chroma="444")),
+    }
+    readme = {p.name: p.stat().st_size for p in sorted((ROOT / "docs" / "assets").glob("*")) if p.suffix != ".png"}
+    return {
+        "release.yaml": {
             "seconds": movie.seconds,
             "frames": len(movie),
             "size": movie.size,
             "ms_to_draw_a_frame": round(1000 * draw, 1),
             "files": rows,
-        }
-    return out
+        },
+        "readme": readme,
+    }
 
 
 def quality() -> dict:
