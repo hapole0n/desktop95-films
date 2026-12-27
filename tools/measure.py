@@ -1,8 +1,10 @@
 """Sizes, times and errors of every format, written to results.json.
 
-python tools/measure.py files       the example without photos in all formats, sizes of the files in the README
+python tools/measure.py files       the example without photos in all formats
 python tools/measure.py quality     AVIF, WebP and GIF at several qualities, four seconds of the first film
 python tools/measure.py faults      partial WebP frames, AVIF without colour tags, uneven letters
+python tools/measure.py readme      sizes of the films in the README
+python tools/measure.py way         time of the three commands of the README in a new environment
 """
 
 from __future__ import annotations
@@ -10,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import platform
+import subprocess
 import sys
 import tempfile
 import time
@@ -88,7 +91,7 @@ def one(part: Part, name: str, write: Callable[[Path], None]) -> dict[str, float
 
 
 def files() -> dict:
-    """The whole film without photos in every format, and the files of the README as they are."""
+    """The whole film without photos in every format."""
     movie = Movie(load(ROOT / "examples" / "release.yaml"))
     begin = time.perf_counter()
     part = Part(movie)
@@ -100,17 +103,44 @@ def files() -> dict:
         "gif_half": one(part, "half.gif", lambda p: encode.write_gif(part, p, half=True)),
         "avif_444": one(part, "b.avif", lambda p: encode.write_avif(part, p, chroma="444")),
     }
-    readme = {p.name: p.stat().st_size for p in sorted((ROOT / "docs" / "assets").glob("*")) if p.suffix != ".png"}
     return {
-        "release.yaml": {
-            "seconds": movie.seconds,
-            "frames": len(movie),
-            "size": movie.size,
-            "ms_to_draw_a_frame": round(1000 * draw, 1),
-            "files": rows,
-        },
-        "readme": readme,
+        "seconds": movie.seconds,
+        "frames": len(movie),
+        "size": movie.size,
+        "ms_to_draw_a_frame": round(1000 * draw, 1),
+        "files": rows,
     }
+
+
+def readme() -> dict:
+    """Sizes and lengths of the films in the README."""
+    out = {}
+    for path in sorted((ROOT / "docs" / "assets").glob("*")):
+        if path.suffix != ".png":
+            film = encode.inspect(path)
+            out[path.name] = {"bytes": path.stat().st_size, "seconds": round(film.seconds, 1), "size": film.size}
+            print(path.name, out[path.name], flush=True)
+    return out
+
+
+def way() -> dict:
+    """The three commands of the README in a new environment. The package is installed from this repository."""
+    with tempfile.TemporaryDirectory() as folder:
+        subprocess.run([sys.executable, "-m", "venv", "venv"], cwd=folder, check=True)
+        programs = Path(folder) / "venv" / ("Scripts" if os.name == "nt" else "bin")
+        commands = (
+            ("install", [programs / "pip", "install", "-q", "--no-cache-dir", f"git+{ROOT.as_uri()}"]),
+            ("new", [programs / "desktop95", "new", "header.yaml"]),
+            ("render", [programs / "desktop95", "render", "header.yaml", "header.webp"]),
+        )
+        out: dict = {"python": platform.python_version(), "load_of_the_computer": round(os.getloadavg()[0], 1)}
+        for name, command in commands:
+            begin = time.perf_counter()
+            subprocess.run([str(part) for part in command], cwd=folder, check=True, capture_output=True)
+            out[f"seconds_to_{name}"] = round(time.perf_counter() - begin, 1)
+        out["bytes_of_header_webp"] = (Path(folder) / "header.webp").stat().st_size
+    print(out)
+    return out
 
 
 def quality() -> dict:
@@ -183,9 +213,11 @@ def faults() -> dict:
     return out
 
 
+JOBS = {"files": files, "quality": quality, "faults": faults, "readme": readme, "way": way}
+
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["files", "quality", "faults"]:
-        measured = {"files": files, "quality": quality, "faults": faults}[name]()
+    for name in sys.argv[1:] or JOBS:
+        measured = JOBS[name]()
         known = json.loads(RESULTS.read_text(encoding="utf-8")) if RESULTS.exists() else {}
         known["computer"] = f"{platform.system()} {platform.machine()}, {os.cpu_count()} cores, shared with other jobs"
         known[name] = measured

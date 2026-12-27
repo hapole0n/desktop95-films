@@ -1,4 +1,5 @@
-# Every kind of window. The title of each one is the setting that makes it.
+# Eight of the nine kinds of windows, the ninth, code, is in header.yaml.
+# The title of each one is the setting that makes it.
 desktop:
   size: [840, 520]
   clock: "10:30"

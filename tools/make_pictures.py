@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from desktop95films import Movie, encode, load, text, widgets
-from desktop95films.canvas import Box, Canvas
+from desktop95films.canvas import SCALE, Box, Canvas
 from desktop95films.cli import sheet
 from desktop95films.contents import Plot
 from desktop95films.theme import SCHEMES
@@ -32,7 +32,7 @@ class FourSchemes:
             scene.theme = theme
             self.movies.append(Movie(scene))
         w, h = self.movies[0].scene.size
-        self.fps, self.size = self.movies[0].fps, (2 * w + self.GAP, 2 * h + self.GAP)
+        self.fps, self.size = self.movies[0].fps, (SCALE * (2 * w + self.GAP), SCALE * (2 * h + self.GAP))
 
     def __len__(self) -> int:
         return len(self.movies[0])
@@ -44,7 +44,8 @@ class FourSchemes:
         out = Image.new("RGB", self.size, "white")
         for k, movie in enumerate(self.movies):
             w, h = movie.scene.size
-            out.paste(movie.canvas(i / movie.fps).image, (k % 2 * (w + self.GAP), k // 2 * (h + self.GAP)))
+            place = (SCALE * (k % 2) * (w + self.GAP), SCALE * (k // 2) * (h + self.GAP))
+            out.paste(Image.fromarray(movie.frame(i)), place)
         return np.asarray(out)
 
 
