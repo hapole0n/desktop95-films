@@ -103,9 +103,8 @@ header.yaml, line 9: there is no window 'abuot'
 Ostrzega też, gdy coś jest dozwolone, ale będzie źle wyglądać:
 
 ```text
-header.yaml: 5.9 s, 59 frames of 1680 x 840
-  note: film 'river' is seen for 1.9 s. 3 s or more are better: add a wait after it.
-  note: window 'about' needs 3.3 s and is seen for 1.5 s: add '- wait: typed'.
+note: film 'river' is seen for 1.9 s. 3 s or more are better: add a wait after it.
+note: window 'about' needs 3.3 s and is seen for 1.5 s: add '- wait: typed'.
 ```
 
 ## Co może być w scenie
@@ -175,8 +174,7 @@ pulpitu i okien różnią się najwyżej o dwa stopnie, sprawdza to test dla AVI
 - Telefon pobiera te same pliki co komputer, 2,4 MB dla filmu na górze tej strony.
 - Narysowanie jednej klatki `release.yaml` trwa 76 ms, na dwóch rdzeniach, z których korzystały też inne zadania.
 
-`python tools/measure.py` liczy to wszystko od nowa i zapisuje [`results.json`](results.json). Pliki odczytuje Pillow, a nie program,
-który je zapisał.
+`python tools/measure.py` mierzy to wszystko od nowa i zapisuje [`results.json`](results.json). Pliki odczytuje Pillow, a nie ffmpeg.
 
 ## Jak to działa
 

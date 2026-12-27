@@ -103,9 +103,8 @@ header.yaml, line 9: there is no window 'abuot'
 It also warns when something is allowed but will look bad:
 
 ```text
-header.yaml: 5.9 s, 59 frames of 1680 x 840
-  note: film 'river' is seen for 1.9 s. 3 s or more are better: add a wait after it.
-  note: window 'about' needs 3.3 s and is seen for 1.5 s: add '- wait: typed'.
+note: film 'river' is seen for 1.9 s. 3 s or more are better: add a wait after it.
+note: window 'about' needs 3.3 s and is seen for 1.5 s: add '- wait: typed'.
 ```
 
 ## What a scene can contain
@@ -175,8 +174,7 @@ the desktop and of the windows are off by two steps at most, a test checks it fo
 - A phone loads the same files as a computer, 2.4 MB for the film at the top of this page.
 - Drawing one frame of `release.yaml` takes 76 ms, on two cores that other jobs used as well.
 
-`python tools/measure.py` makes the numbers again and writes [`results.json`](results.json). The files are read back by Pillow, not by
-the program that wrote them.
+`python tools/measure.py` measures all of it again and writes [`results.json`](results.json). Pillow reads the files back, not ffmpeg.
 
 ## How it works
 
