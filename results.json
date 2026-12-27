@@ -177,5 +177,84 @@
    2,
    2
   ]
+ },
+ "quality": {
+  "avif 20": {
+   "bytes": 1508622,
+   "seconds_to_write": 7.4,
+   "desktop_error": 0.526,
+   "desktop_wrong_percent": 1.967,
+   "photo_psnr": 39.4
+  },
+  "avif 26": {
+   "bytes": 1092655,
+   "seconds_to_write": 8.6,
+   "desktop_error": 0.534,
+   "desktop_wrong_percent": 1.971,
+   "photo_psnr": 37.8
+  },
+  "avif 32": {
+   "bytes": 721386,
+   "seconds_to_write": 6.7,
+   "desktop_error": 0.545,
+   "desktop_wrong_percent": 1.973,
+   "photo_psnr": 35.9
+  },
+  "avif 38": {
+   "bytes": 446151,
+   "seconds_to_write": 5.1,
+   "desktop_error": 0.567,
+   "desktop_wrong_percent": 1.976,
+   "photo_psnr": 33.9
+  },
+  "avif 44": {
+   "bytes": 261790,
+   "seconds_to_write": 5.2,
+   "desktop_error": 0.594,
+   "desktop_wrong_percent": 2.001,
+   "photo_psnr": 32.1
+  },
+  "avif 50": {
+   "bytes": 153467,
+   "seconds_to_write": 5.8,
+   "desktop_error": 0.634,
+   "desktop_wrong_percent": 2.021,
+   "photo_psnr": 30.8
+  },
+  "webp 40": {
+   "bytes": 1704294,
+   "seconds_to_write": 31.9,
+   "desktop_error": 1.316,
+   "desktop_wrong_percent": 3.144,
+   "photo_psnr": 33.6
+  },
+  "webp 55": {
+   "bytes": 1987534,
+   "seconds_to_write": 22.3,
+   "desktop_error": 0.98,
+   "desktop_wrong_percent": 2.243,
+   "photo_psnr": 34.9
+  },
+  "webp 70": {
+   "bytes": 2320350,
+   "seconds_to_write": 21.3,
+   "desktop_error": 0.802,
+   "desktop_wrong_percent": 2.096,
+   "photo_psnr": 36.1
+  },
+  "webp 85": {
+   "bytes": 3246414,
+   "seconds_to_write": 38.4,
+   "desktop_error": 0.564,
+   "desktop_wrong_percent": 1.919,
+   "photo_psnr": 39.2
+  },
+  "gif": {
+   "bytes": 8027437,
+   "seconds_to_write": 31.6,
+   "desktop_error": 0.008,
+   "desktop_wrong_percent": 0.028,
+   "photo_psnr": 39.0
+  }
  }
 }

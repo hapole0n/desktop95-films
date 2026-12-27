@@ -81,7 +81,7 @@ def one(part: Part, name: str, write: Callable[[Path], None], fps_step: int = 1)
         begin = time.perf_counter()
         write(path)
         out = {"bytes": path.stat().st_size, "seconds_to_write": round(time.perf_counter() - begin, 1)}
-        if path.suffix != ".mp4" and fps_step == 1 and "half" not in name:
+        if fps_step == 1 and "half" not in name:
             out |= errors(part, path)
     print(f"{name:28}{out}", flush=True)
     return out
@@ -99,7 +99,6 @@ def files() -> dict:
             "avif": one(part, "a.avif", lambda p, m=part: encode.write_avif(m, p)),
             "gif": one(part, "e.gif", lambda p, m=part: encode.write_gif(m, p)),
             "gif_half": one(part, "half.gif", lambda p, m=part: encode.write_gif(m, p, half=True)),
-            "mp4": one(part, "g.mp4", lambda p, m=part: encode.write_mp4(m, p)),
         }
         if movie.has_photos:
             rows["webp_5fps"] = one(part, "c.webp", lambda p, m=part: encode.write_webp(encode.Fewer(m, 5), p, 60), 2)
@@ -187,8 +186,9 @@ def faults() -> dict:
 
 
 if __name__ == "__main__":
-    known = json.loads(RESULTS.read_text(encoding="utf-8")) if RESULTS.exists() else {}
-    known["computer"] = f"{platform.system()} {platform.machine()}, {os.cpu_count()} cores, shared with other jobs"
     for name in sys.argv[1:] or ["files", "quality", "faults"]:
-        known[name] = {"files": files, "quality": quality, "faults": faults}[name]()
+        measured = {"files": files, "quality": quality, "faults": faults}[name]()
+        known = json.loads(RESULTS.read_text(encoding="utf-8")) if RESULTS.exists() else {}
+        known["computer"] = f"{platform.system()} {platform.machine()}, {os.cpu_count()} cores, shared with other jobs"
+        known[name] = measured
         RESULTS.write_text(json.dumps(known, indent=1) + "\n", encoding="utf-8", newline="\n")

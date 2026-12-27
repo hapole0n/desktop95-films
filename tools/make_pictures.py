@@ -109,9 +109,13 @@ def sizes() -> None:
             c.line([p for _, p in line], colour, 2)
         for k, (x, y) in line:
             c.rect(Box(x - 3, y - 3, 7, 7), colour)
-            c.text(x + 7, y - 13 if kind != "avif" else y + 2, k.split()[-1], "small", colour)
-        x, y = line[0][1]
-        c.text(x + 34, y - 8, {"avif": "AVIF", "webp": "WebP", "gif": "256 colours"}[kind], "bold", colour)
+            if kind != "gif":
+                c.text(x + 8, y + 1, k.split()[-1], "small", colour)
+        x, y = line[-1 if kind == "webp" else 0][1]
+        if kind == "gif":
+            c.text(x - 9, y - 8, "GIF, 256 colours", "bold", colour, "ra")
+        else:
+            c.text(x + 34, y - 8, {"avif": "AVIF", "webp": "WebP"}[kind], "bold", colour)
     Image.fromarray(c.export()).save(OUT / "sizes.png", optimize=True)
 
 
