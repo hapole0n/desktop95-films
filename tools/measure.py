@@ -2,7 +2,7 @@
 
 python tools/measure.py files       the two example films in all formats, whole files
 python tools/measure.py quality     AVIF, WebP and GIF at several qualities, four seconds of the first film
-python tools/measure.py faults      what happens without the colour tags, and with WebP frames that are not complete
+python tools/measure.py faults      partial WebP frames, AVIF without colour tags, uneven letters
 """
 
 from __future__ import annotations
@@ -17,9 +17,9 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import ImageFont
 
-from desktop95films import Movie, encode, load
+from desktop95films import Movie, encode, load, text
 from desktop95films.canvas import SCALE
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -97,15 +97,15 @@ def files() -> dict:
         draw = (time.perf_counter() - begin) / len(movie)
         rows = {
             "avif": one(part, "a.avif", lambda p, m=part: encode.write_avif(m, p)),
-            "avif_444": one(part, "b.avif", lambda p, m=part: encode.write_avif(m, p, chroma="444")),
-            "webp_lossy": one(part, "c.webp", lambda p, m=part: encode.write_webp(m, p)),
-            "webp_5fps": one(part, "d.webp", lambda p, m=part: encode.write_webp(encode.Fewer(m, 5), p, 60), 2),
             "gif": one(part, "e.gif", lambda p, m=part: encode.write_gif(m, p)),
             "gif_half": one(part, "half.gif", lambda p, m=part: encode.write_gif(m, p, half=True)),
             "mp4": one(part, "g.mp4", lambda p, m=part: encode.write_mp4(m, p)),
         }
-        if not movie.has_photos:
-            rows["webp_lossless"] = one(part, "h.webp", lambda p, m=part: encode.write_webp(m, p, lossless=True))
+        if movie.has_photos:
+            rows["webp_5fps"] = one(part, "c.webp", lambda p, m=part: encode.write_webp(encode.Fewer(m, 5), p, 60), 2)
+        else:
+            rows["avif_444"] = one(part, "b.avif", lambda p, m=part: encode.write_avif(m, p, chroma="444"))
+            rows["webp_lossless"] = one(part, "d.webp", lambda p, m=part: encode.write_webp(m, p, lossless=True))
         out[scene] = {
             "seconds": movie.seconds,
             "frames": len(movie),
@@ -126,42 +126,62 @@ def quality() -> dict:
     return out | {"gif": one(part, "a.gif", lambda p: encode.write_gif(part, p))}
 
 
+class Dawn:
+    """A sky that gets lighter very slowly over hills that move. Six seconds."""
+
+    size, fps, sky = (640, 300), 10.0, 200
+
+    def __init__(self) -> None:
+        self.texture = np.random.default_rng(3).integers(30, 90, (300, 640, 3))
+
+    def __len__(self) -> int:
+        return 60
+
+    def __iter__(self) -> Iterator[np.ndarray]:
+        return (self.frame(i) for i in range(len(self)))
+
+    def frame(self, i: int) -> np.ndarray:
+        y, x = np.linspace(0, 1, 300)[:, None, None], np.linspace(-1, 1, 640)[None, :, None]
+        a = np.array([70, 90, 130]) * (1 - y) + np.array([200, 170, 140]) * y
+        a = np.broadcast_to(a + 0.35 * i * (1 - 0.4 * x**2) + 6 * np.sin(5 * x + 0.02 * i), (300, 640, 3)).copy()
+        row, column = np.mgrid[:300, :640]
+        hill = row > 230 + 20 * np.sin((column + 6 * i) / 60)
+        a[hill] = np.roll(self.texture, -6 * i, 1)[hill]
+        return np.clip(a, 0, 255).astype(np.uint8)
+
+
 def faults() -> dict:
-    movie = Movie(load(ROOT / "examples" / "header.yaml"))
-    part = Part(movie, 60, 40)
-    out = {}
+    out: dict = {}
+    dawn = Dawn()
     with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder) / "a.avif"
-        right = encode.TO_YUV
-        for name, chain, extra in (
-            ("with_setparams", right, []),
-            ("with_options_only", right.split(",setparams")[0], ["-color_primaries", "bt709", "-colorspace", "bt709"]),
-        ):
-            colour = chain.format(range="pc", pixels="yuv420p")
-            encode._pipe(
-                part, path, ["-vf", colour, "-c:v", "libsvtav1", "-preset", "8", "-crf", "32", *extra, "-loop", "0"]
-            )
-            frame = next(encode.frames_of(path))[0]
-            out[f"desktop_colour_{name}"] = frame[-100, 1000].tolist()
-        out["desktop_colour_drawn"] = part.frames[0][-100, 1000].tolist()
-        for every in (1, 30):
-            path = Path(folder) / f"{every}.webp"
-            encode.write_webp(part, path, 70, every=every)
-            last = max(played(path, len(part), part.fps, 1), key=lambda x: x[0])
-            sky = np.s_[60:130, 880:1640]
-            error = np.abs(last[1][sky].astype(int) - part.frames[last[0]][sky]).mean()
-            out[f"webp_complete_every_{every}"] = {
-                "bytes": path.stat().st_size,
-                "sky_error_last_frame": round(float(error), 2),
-            }
-            Image.fromarray(last[1][sky]).save(ROOT / "build" / f"sky_{every}.png")
-        Image.fromarray(part.frames[-1][sky]).save(ROOT / "build" / "sky_drawn.png")
+        for name, every in (("complete_frames", 1), ("partial_frames", 30)):
+            path = Path(folder) / f"{name}.webp"
+            encode.write_webp(dawn, path, every=every)
+            sky = [
+                round(float(np.abs(f[: dawn.sky].astype(int) - dawn.frame(i)[: dawn.sky]).mean()), 2)
+                for i, f in played(path, len(dawn), dawn.fps, 1)
+            ]
+            out[f"webp_{name}"] = {"bytes": path.stat().st_size, "sky_error_by_frame": sky}
+        path, part = Path(folder) / "a.avif", Part(Movie(load(ROOT / "examples" / "release.yaml")), 40, 5)
+        chain = encode.TO_YUV.format(range="pc", pixels="yuv420p")
+        options = ["-color_primaries", "bt709", "-color_trc", "iec61966-2-1", "-colorspace", "bt709"]
+        for name, filters in (("setparams", chain), ("options_only", chain.split(",setparams")[0])):
+            encode._pipe(part, path, ["-vf", filters, "-c:v", "libsvtav1", "-crf", "32", *options, "-loop", "0"])
+            data = path.read_bytes()
+            box = data[data.index(b"colrnclx") + 8 :][:7]
+            pixel = next(encode.frames_of(path))[0][-100, 20].tolist()
+            out[f"avif_{name}"] = {"primaries": box[1], "transfer": box[3], "matrix": box[5], "desktop_colour": pixel}
+    file, size = text.STYLES["small"]
+    for name, engine in (("raqm", ImageFont.Layout.RAQM), ("basic", ImageFont.Layout.BASIC)):
+        mask = ImageFont.truetype(str(text.FONTS / file), size, layout_engine=engine).getmask("i" * 12, "1")
+        ink = np.asarray(mask).reshape(mask.size[::-1]).any(0)
+        starts = np.flatnonzero(np.diff(ink.astype(int), prepend=0) == 1)
+        out[f"distance_between_letters_{name}"] = np.diff(starts).tolist()
     print(out)
     return out
 
 
 if __name__ == "__main__":
-    (ROOT / "build").mkdir(exist_ok=True)
     known = json.loads(RESULTS.read_text(encoding="utf-8")) if RESULTS.exists() else {}
     known["computer"] = f"{platform.system()} {platform.machine()}, {os.cpu_count()} cores, shared with other jobs"
     for name in sys.argv[1:] or ["files", "quality", "faults"]:

@@ -13,6 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 from desktop95films import Movie, encode, load, text, widgets
 from desktop95films.canvas import Box, Canvas
 from desktop95films.cli import sheet
+from desktop95films.contents import Plot
 from desktop95films.theme import SCHEMES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -115,38 +116,28 @@ def sizes() -> None:
 
 
 def mistakes() -> None:
-    """Two faults and their repairs, enlarged."""
-    c = Canvas(760, 372)
-    line = "illustrated title, 1111 files"
-    w = 356
+    """Two faults and their repairs: uneven letters, enlarged, and a sky whose errors add up."""
+    c, w = Canvas(760, 330), 364
     for i, (engine, title) in enumerate(
         ((ImageFont.Layout.RAQM, "letters, before"), (ImageFont.Layout.BASIC, "letters, now"))
     ):
-        room = widgets.window(
-            c, Box(12 + i * (w + 24), 8, w, 110), title, "error" if i == 0 else "notepad", active=bool(i)
-        )
+        room = widgets.window(c, Box(12, 8 + i * 158, w, 148), title, "notepad" if i else "error", active=bool(i))
         page = widgets.sunken(c, room)
         file, size = text.STYLES["small"]
-        im = Image.new("RGB", (page.w // 2, page.h // 2), "white")
+        im = Image.new("RGB", (page.w // 3, page.h // 3), "white")
         d = ImageDraw.Draw(im)
         d.fontmode = "1"
         font = ImageFont.truetype(str(text.FONTS / file), size, layout_engine=engine)
-        d.text((8, 6), line, font=font, fill="black")
-        d.text((8, 22), "a WebP in Illinois", font=font, fill="black")
-        c.image.paste(im.resize((im.width * 2, im.height * 2), Image.Resampling.NEAREST), (page.x, page.y))
-    drawn = np.asarray(Image.open(ROOT / "build" / "sky_drawn.png").convert("RGB")).astype(float)
-    for i, (name, title) in enumerate((("sky_30", "sky as WebP, before"), ("sky_1", "sky as WebP, now"))):
-        sky = np.asarray(Image.open(ROOT / "build" / f"{name}.png").convert("RGB")).astype(float)
-        strong = np.clip((sky - drawn.mean((0, 1))) * 4 + 128, 0, 255).astype(np.uint8)
-        b = Box(12 + i * (w + 24), 128, w, 236)
-        room = widgets.window(
-            c, b, title, "error" if i == 0 else "picture", active=bool(i), status=["contrast raised four times"]
-        )
-        h = room.h - 2
-        picture = Image.fromarray(strong).resize(
-            (2 * (room.w - 2), 2 * h), Image.Resampling.NEAREST, box=(0, 0, 70 * (room.w - 2) / h, 70)
-        )
-        c.picture(Box(room.x + 1, room.y + 1, room.w - 2, h), np.asarray(picture))
+        d.text((5, 4), "still willing, little lilies", font=font, fill="black")
+        d.text((5, 20), "1111 files in Illinois", font=font, fill="black")
+        c.image.paste(im.resize((im.width * 3, im.height * 3), Image.Resampling.NEAREST), (page.x, page.y))
+    data = json.loads((ROOT / "results.json").read_text(encoding="utf-8"))["faults"]
+    lines = [data[f"webp_{k}_frames"]["sky_error_by_frame"] for k in ("complete", "partial")]
+    status = [f"partial frames {lines[1][-1]:.1f}", f"complete frames {lines[0][-1]:.1f}", "after 6 seconds, of 255"]
+    room = widgets.window(c, Box(w + 24, 8, w, 306), "mean error of a slow sky in a WebP", "picture", status=status)
+    Plot(lines, 0).draw(c, room, 1)
+    c.text(room.x + 10, room.y + 10, "partial frames: errors add up", "small", c.theme.accent)
+    c.text(room.x + 92, room.bottom - 27, "complete frames", "small", c.theme.phosphor)
     Image.fromarray(c.export()).save(OUT / "mistakes.png", optimize=True)
 
 

@@ -21,15 +21,16 @@ windows:
   done:
     dialog: Put it on top of your README?
     buttons: [OK]
+already_open: [scene]
 steps:
-  - open: scene
+  - wait: 1
   - open: river
-  - wait: 5
+  - wait: 4
   - open: level
   - wait: 3
   - drag: {window: level, to: [440, 236]}
-  - wait: 2
+  - wait: 1
   - open: done
   - wait: 1
   - click: OK
-  - wait: 2
+  - wait: 1.5

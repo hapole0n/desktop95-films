@@ -236,9 +236,7 @@ class Timeline:
             seen = min(life.end, self.duration) - life.begin
             need = window.content.seconds(window.room())
             if isinstance(window.content, Film) and seen < 3:
-                out.append(
-                    f"film '{life.name}' is seen for {seen:.1f} s. Under 3 s nobody recognises it: add a wait after it."
-                )
+                out.append(f"film '{life.name}' is seen for {seen:.1f} s. 3 s or more are better: add a wait after it.")
             elif need > seen + 0.05:
                 out.append(
                     f"window '{life.name}' needs {need:.1f} s and is seen for {seen:.1f} s: add '- wait: typed'."
