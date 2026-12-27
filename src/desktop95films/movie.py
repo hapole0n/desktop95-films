@@ -81,7 +81,7 @@ class Movie:
             small=dialog,
         )
         if dialog:
-            window.content.pressed = window.content.pressed if pressed else None
+            window.content.pressed = life.button if pressed else None
         window.content.draw(c, room, max(0.0, t - life.begin))
 
     def _flight(self, c: Canvas, life: Life, part: float) -> None:

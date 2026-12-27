@@ -90,6 +90,19 @@ def test_notes_warn_about_a_film_that_is_too_short(tmp_path, clip):
     assert "film 'a' is seen for" in notes[0] and "window 'b' needs" in notes[1]
 
 
+def test_pressed_button_is_seen_in_a_film_too():
+    """The frame of a click has to be the same after other frames and without them."""
+    alone, film = Movie(load(KIT)), Movie(load(KIT))
+    ask = next(x for x in alone.timeline.lives if x.name == "ask")
+    i = round(ask.pressed * alone.fps) + 1
+    before = film.frame(i - 3)
+    assert (alone.frame(i) == film.frame(i)).all()
+    window = alone.scene.windows["ask"]
+    x, y = (2 * v for v in window.content.button_boxes(window.room())[0][:2])
+    assert (film.frame(i)[y, x] == alone.scene.theme.black).all()  # a pressed button is dark at its upper left
+    assert (before[y, x] == alone.scene.theme.white).all()
+
+
 def test_frames_can_be_drawn_in_any_order():
     a, b = Movie(load(KIT)), Movie(load(KIT))
     last = a.frame(len(a) - 1)

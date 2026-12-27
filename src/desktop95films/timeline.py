@@ -49,6 +49,7 @@ class Life:
     drags: list[Move] = field(default_factory=list)
     fronts: list[float] = field(default_factory=list)
     pressed: float = math.inf  # when its cross or its button is pressed
+    button: str | None = None  # the button of a dialog that is pressed then
 
     def place(self, t: float) -> Box:
         """The box at the second t."""
@@ -175,9 +176,9 @@ class Timeline:
         window = self.scene.windows[step.window]
         dialog = window.content
         assert isinstance(dialog, Dialog)
-        self._go(dialog.button_boxes(window.room(life.place(self.t)))[dialog.buttons.index(step.button)].middle)
-        life.pressed = self.t
-        dialog.pressed = step.button
+        b = dialog.button_boxes(window.room(life.place(self.t)))[dialog.buttons.index(step.button)]
+        self._go((b.x + b.w * 3 // 4, b.y + b.h * 2 // 3))  # right of the middle, so that its name can still be read
+        life.pressed, life.button = self.t, step.button
         self._press()
         life.end = self.t
 

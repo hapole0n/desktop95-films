@@ -119,7 +119,7 @@ def test_schemes_can_be_read(name):
         assert theme.contrast(ink, ground) >= 4.5, (name, ink, ground)
 
 
-@pytest.mark.parametrize("second", [2.0, 5.3, 6.5, 9.0, 12.5])
+@pytest.mark.parametrize("second", [2.0, 5.3, 6.5, 9.0, 9.7, 12.5])
 def test_golden_pictures(movie, second):
     """The pictures in golden/ were looked at. Make them again with: python tests/test_drawing.py"""
     known = np.asarray(Image.open(GOLDEN / f"kit_{second:g}.png").convert("RGB"))
@@ -134,5 +134,5 @@ def test_golden_pictures(movie, second):
 if __name__ == "__main__":
     GOLDEN.mkdir(exist_ok=True)
     m = Movie(load(KIT))
-    for s in (2.0, 5.3, 6.5, 9.0, 12.5):
+    for s in (2.0, 5.3, 6.5, 9.0, 9.7, 12.5):
         m.canvas(s).image.save(GOLDEN / f"kit_{s:g}.png")
