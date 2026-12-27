@@ -46,8 +46,7 @@ def new(a: argparse.Namespace) -> int:
     a.scene.write_text(
         STARTER.read_text(encoding="utf-8").replace("header.yaml", a.scene.name), encoding="utf-8", newline="\n"
     )
-    avif, webp = a.scene.with_suffix(".avif"), a.scene.with_suffix(".webp")
-    print(f"{a.scene} written. Next: desktop95 render {a.scene} {avif} --webp {webp}")
+    print(f"{a.scene} written. Next: desktop95 render {a.scene} {a.scene.with_suffix('.webp')}")
     return 0
 
 
@@ -83,6 +82,8 @@ def render(a: argparse.Namespace) -> int:
             print(f"unknown format '{path.suffix}' of {path}. Use .avif, .webp, .gif or .mp4", file=sys.stderr)
             return 2
     movie = _open(a.scene)
+    if not movie.has_photos and a.out.suffix.lower() == ".avif":
+        print("  note: without photos and films a WebP is exact and smaller, the AVIF is not needed.")
     for path, quality in outs:
         if path:
             begin = time.perf_counter()

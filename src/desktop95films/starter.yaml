@@ -1,4 +1,4 @@
-# A film for the top of a README. Draw it with: desktop95 render header.yaml header.avif --webp header.webp
+# A film for the top of a README. Draw it with: desktop95 render header.yaml header.webp
 desktop:
   size: [840, 400]          # the file has twice as many pixels
   scheme: teal              # teal, plum, dark or amber

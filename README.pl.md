@@ -26,11 +26,21 @@ To jest całość. Ten sam tekst pisze się w lewym oknie filmu:
 ```bash
 pip install git+https://github.com/hapole0n/desktop95-films
 desktop95 new header.yaml
-desktop95 render header.yaml header.avif --webp header.webp
+desktop95 render header.yaml header.webp
 ```
 
-`new` zapisuje krótką scenę ze stroną tekstu i terminalem. Trzeba zmienić teksty, jeszcze raz uruchomić `render`, dodać oba pliki do
-repozytorium i wkleić to, co `render` wypisze na końcu:
+`new` zapisuje krótką scenę ze stroną tekstu i terminalem. Trzeba zmienić teksty, jeszcze raz uruchomić `render`, dodać `header.webp` do
+repozytorium i wkleić wiersz, który `render` wypisze na końcu:
+
+```html
+<img src="header.webp" width="840" alt="Describe here what happens in the film">
+```
+
+Gdy w oknie jest film albo zdjęcie, lepiej zapisać dwa pliki: AVIF oraz WebP dla przeglądarek, które nie znają AVIF:
+
+```bash
+desktop95 render header.yaml header.avif --webp header.webp --webp-fps 5
+```
 
 ```html
 <picture>
@@ -39,7 +49,7 @@ repozytorium i wkleić to, co `render` wypisze na końcu:
 </picture>
 ```
 
-Potrzebny jest Python 3.11 lub nowszy. ffmpeg jest brany z komputera albo z pakietu `imageio-ffmpeg`, który instaluje się razem z
+W pustym folderze, na dwóch zajętych rdzeniach procesora, te trzy polecenia trwały @WAY@ sekund. Potrzebny jest Python 3.11 lub nowszy. ffmpeg jest brany z komputera albo z pakietu `imageio-ffmpeg`, który instaluje się razem z
 programem. `desktop95 still header.yaml look.png --at 4` rysuje jedną chwilę, co przy próbach jest szybsze.
 
 ## Błędy w pliku

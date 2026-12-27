@@ -26,11 +26,21 @@ This is all of it, and it is also what the left window types:
 ```bash
 pip install git+https://github.com/hapole0n/desktop95-films
 desktop95 new header.yaml
-desktop95 render header.yaml header.avif --webp header.webp
+desktop95 render header.yaml header.webp
 ```
 
-`new` writes a short scene with a page and a terminal. Change the texts, run `render` again, commit the two files and paste what
-`render` prints at its end:
+`new` writes a short scene with a page and a terminal. Change the texts, run `render` again, commit `header.webp` and paste the line
+that `render` prints at its end:
+
+```html
+<img src="header.webp" width="840" alt="Describe here what happens in the film">
+```
+
+When a window shows a film or a photo, let it write two files, an AVIF and a WebP for browsers that do not know AVIF:
+
+```bash
+desktop95 render header.yaml header.avif --webp header.webp --webp-fps 5
+```
 
 ```html
 <picture>
@@ -39,7 +49,7 @@ desktop95 render header.yaml header.avif --webp header.webp
 </picture>
 ```
 
-You need Python 3.11 or newer. ffmpeg is taken from your computer, or from the package `imageio-ffmpeg`, which comes with the
+In a fresh folder, on two busy processor cores, the three commands took @WAY@ seconds. You need Python 3.11 or newer. ffmpeg is taken from your computer, or from the package `imageio-ffmpeg`, which comes with the
 installation. `desktop95 still header.yaml look.png --at 4` draws a single moment, which is quicker while you try things.
 
 ## Mistakes in the file

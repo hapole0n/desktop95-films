@@ -22,6 +22,7 @@ def test_from_nothing_to_the_code_for_the_readme(tmp_path, monkeypatch, capsys):
     assert main(["check", "header.yaml"]) == 0
     assert main(["render", "header.yaml", "header.avif", "--webp", "header.webp"]) == 0
     out = capsys.readouterr().out
+    assert "the AVIF is not needed" in out  # the starter has no photos
     assert '<source srcset="header.avif" type="image/avif">' in out
     assert '<img src="header.webp" width="840"' in out
     for name in ("header.avif", "header.webp"):

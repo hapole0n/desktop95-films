@@ -22,7 +22,8 @@ jobs:
         run: |
           mkdir build && cd build
           desktop95 new header.yaml
-          desktop95 render header.yaml header.avif --webp header.webp
+          desktop95 render header.yaml header.webp
+          desktop95 render ../examples/header.yaml film.avif
       - uses: actions/upload-artifact@v7
         if: matrix.python == '3.13'
         with:
