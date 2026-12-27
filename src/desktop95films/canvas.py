@@ -106,6 +106,13 @@ class Canvas:
         self._pictures.append((b, pixels, key))
         self.rect(b, key)
 
+    def photo_mask(self) -> np.ndarray:
+        """True where a photo or a film is seen, at the size of the desktop."""
+        small, mask = np.asarray(self.image), np.zeros((self.h, self.w), bool)
+        for _, _, key in self._pictures:
+            mask |= (small == key).all(-1)
+        return mask
+
     def export(self) -> np.ndarray:
         """The finished frame at the double size, as an array (height, width, 3)."""
         small = np.asarray(self.image)

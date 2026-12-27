@@ -29,6 +29,11 @@ class Movie:
         return (self.frame(i) for i in range(self.count))
 
     @property
+    def has_photos(self) -> bool:
+        """True when a window shows a film or a picture, False when everything is drawn with a few flat colours."""
+        return any(w.kind in {"film", "picture"} for w in self.scene.windows.values())
+
+    @property
     def seconds(self) -> float:
         """Length of the film."""
         return self.count / self.fps

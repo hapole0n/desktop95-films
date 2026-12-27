@@ -166,13 +166,13 @@ def durations(count: int, fps: float) -> list[int]:
 
 
 def write_webp(movie: Frames, path: Path, quality: int = 70, lossless: bool = False, every: int = 1) -> None:
-    """Animated WebP. Every frame is complete (kmax=1) unless every is larger.
+    """Animated WebP. A lossless one is exact, and small as long as there are no photos in it.
 
-    The encoder may leave out parts of a frame that changed only a little. In a slow sky the errors of many frames add
-    up to visible blocks, complete frames do not have them.
+    every=1 makes every frame complete. With a larger number the encoder may leave out parts that changed only a little:
+    in a slow sky the errors of many frames add up to visible blocks. Without loss there are no errors to add up.
     """
     first = _Sequence(movie)
-    keys = {"kmin": 0, "kmax": 1} if every == 1 else {"kmin": every - 1, "kmax": every}
+    keys = {"kmin": 0, "kmax": 1} if every == 1 and not lossless else {"kmin": 29, "kmax": max(30, every)}
     first.save(
         path,
         "WEBP",
@@ -183,9 +183,26 @@ def write_webp(movie: Frames, path: Path, quality: int = 70, lossless: bool = Fa
         lossless=lossless,
         method=4,
         minimize_size=False,
-        **({} if lossless else {"use_sharp_yuv": True}),
         **keys,
     )
+
+
+class Fewer:
+    """The same film with fewer frames per second, for the file that only old browsers load."""
+
+    def __init__(self, movie: Frames, fps: float) -> None:
+        self.step = max(1, round(movie.fps / fps))
+        self._movie, self.fps, self.size = movie, movie.fps / self.step, movie.size
+
+    def __len__(self) -> int:
+        return -(-len(self._movie) // self.step)
+
+    def __iter__(self) -> Iterator[np.ndarray]:
+        return (self.frame(i) for i in range(len(self)))
+
+    def frame(self, i: int) -> np.ndarray:
+        """Every step-th frame of the film."""
+        return self._movie.frame(i * self.step)
 
 
 class _Half:
@@ -254,15 +271,25 @@ def write_gif(movie: Frames, path: Path, half: bool = False) -> None:
     )
 
 
-def write(movie: Frames, path: Path, quality: int | None = None, chroma: str = "420", half_gif: bool = False) -> int:
-    """Writes the format that the name of the file asks for. Returns the size in bytes."""
+def write(
+    movie: Frames,
+    path: Path,
+    quality: int | None = None,
+    chroma: str = "420",
+    half_gif: bool = False,
+    photos: bool = True,
+) -> int:
+    """Writes the format that the name of the file asks for. Returns the size in bytes.
+
+    Without photos and without a wish for the quality a WebP is written without loss: exact and smaller than all others.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     q = {} if quality is None else {"quality": quality}
     kind = path.suffix.lower()
     if kind == ".avif":
         write_avif(movie, path, chroma=chroma, **q)
     elif kind == ".webp":
-        write_webp(movie, path, **q)
+        write_webp(movie, path, **(q or {"lossless": not photos, "quality": 70}))
     elif kind == ".gif":
         write_gif(movie, path, half_gif)
     elif kind == ".mp4":

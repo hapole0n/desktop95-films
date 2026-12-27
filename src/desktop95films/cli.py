@@ -86,7 +86,8 @@ def render(a: argparse.Namespace) -> int:
     for path, quality in outs:
         if path:
             begin = time.perf_counter()
-            size = encode.write(movie, path, quality, a.chroma, a.half_gif)
+            film = encode.Fewer(movie, a.webp_fps) if path is a.webp and a.webp_fps else movie
+            size = encode.write(film, path, quality, a.chroma, a.half_gif, movie.has_photos)
             print(f"{path}: {size / 1e6:.2f} MB, {time.perf_counter() - begin:.0f} s")
     code = readme_code([p for p, _ in outs if p], movie.scene.size[0], "Describe here what happens in the film")
     if code:
@@ -148,7 +149,10 @@ def parser() -> argparse.ArgumentParser:
     q.add_argument(
         "--quality", type=int, help="AVIF: 0 to 63, smaller is better (32). WebP: 0 to 100, larger is better (70)"
     )
-    q.add_argument("--webp-quality", type=int, default=70, help="quality of the file after --webp")
+    q.add_argument("--webp-quality", type=int, help="0 to 100, without it 70 with photos and no loss without photos")
+    q.add_argument(
+        "--webp-fps", type=float, help="fewer frames per second in the file after --webp, to make it smaller"
+    )
     q.add_argument(
         "--chroma", choices=("420", "444"), default="420", help="AVIF: 444 keeps the colour of every pixel, slower"
     )
