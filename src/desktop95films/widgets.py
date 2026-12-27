@@ -1,8 +1,9 @@
-"""Parts of the desktop: raised and sunken boxes, buttons, windows, scroll bars, task bar, start menu, shortcuts, pointer.
+"""Parts of the desktop: boxes, buttons, windows, scroll bars, task bar, start menu, shortcuts, pointer.
 
-Every function draws one thing on a canvas. The functions whose names end in _box only calculate a place, the timeline uses
-them to know where the pointer has to go, so a click always lands on what is drawn.
+Every function draws one thing on a canvas. The functions whose names end in _box, _boxes or _row only calculate a
+place. The timeline uses them to know where the pointer has to go, so a click always lands on what is drawn.
 """
+
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -14,8 +15,25 @@ TITLE = 18
 TASKBAR = 28
 MENU_ROW = 24
 MENU_WIDTH = 190
-POINTER = ("#", "##", "#.#", "#..#", "#...#", "#....#", "#.....#", "#......#", "#.......#", "#........#", "#.....#####",
-           "#..#..#", "#.# #..#", "##  #..#", "#    #..#", "     #..#", "      ##")
+POINTER = (
+    "#",
+    "##",
+    "#.#",
+    "#..#",
+    "#...#",
+    "#....#",
+    "#.....#",
+    "#......#",
+    "#.......#",
+    "#........#",
+    "#.....#####",
+    "#..#..#",
+    "#.# #..#",
+    "##  #..#",
+    "#    #..#",
+    "     #..#",
+    "      ##",
+)
 CROSS = ("##    ##", " ##  ##", "  ####", "   ##", "  ####", " ##  ##", "##    ##")
 ARROW_UP = ("   #", "  ###", " #####", "#######")
 ARROW_DOWN = ARROW_UP[::-1]
@@ -79,8 +97,16 @@ def title_bar(c: Canvas, b: Box, title: str, icon: str | None = None, active: bo
     c.text(x, b.y + 2, shorten(title, "bold", b.right - x - 56), "bold", t.bartext if active else t.face)
 
 
-def window(c: Canvas, b: Box, title: str, icon: str | None = None, active: bool = True, menu: Sequence[str] = (),
-           status: Sequence[str] = (), closing: bool = False) -> Box:
+def window(
+    c: Canvas,
+    b: Box,
+    title: str,
+    icon: str | None = None,
+    active: bool = True,
+    menu: Sequence[str] = (),
+    status: Sequence[str] = (),
+    closing: bool = False,
+) -> Box:
     """A window with its three buttons, a menu and a status bar. Returns the room for the content."""
     t = c.theme
     raised(c, b)
@@ -176,8 +202,15 @@ def task_boxes(w: int, h: int, count: int, clock: str) -> list[Box]:
     return [Box(left + i * (each + 4), h - TASKBAR + 4, each, 22) for i in range(count)]
 
 
-def taskbar(c: Canvas, tasks: Sequence[tuple[str, str]], active: int | None, clock: str, start_pressed: bool = False,
-            start_label: str = "Start", start_icon: str = "computer") -> None:
+def taskbar(
+    c: Canvas,
+    tasks: Sequence[tuple[str, str]],
+    active: int | None,
+    clock: str,
+    start_pressed: bool = False,
+    start_label: str = "Start",
+    start_icon: str = "computer",
+) -> None:
     """The bar at the bottom: start button, one button for every open window (icon, title), clock."""
     t = c.theme
     c.rect(Box(0, c.h - TASKBAR, c.w, TASKBAR), t.face)

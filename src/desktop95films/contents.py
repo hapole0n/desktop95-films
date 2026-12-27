@@ -1,4 +1,5 @@
 """What can be inside a window. Every kind draws itself at a given age (seconds since its window opened)."""
+
 from __future__ import annotations
 
 import textwrap
@@ -12,8 +13,8 @@ from . import footage, widgets
 from .canvas import Box, Canvas
 from .text import LINE, width, wrap
 
-BAR = 16          # width of a scroll bar
-PLAYER_BAR = 25   # height of the controls under a film
+BAR = 16  # width of a scroll bar
+PLAYER_BAR = 25  # height of the controls under a film
 
 
 @dataclass
@@ -58,7 +59,7 @@ class Page(Content):
         t = c.theme
         inner = widgets.sunken(c, room)
         rows = self.rows(room)
-        left = round(age * self.speed) if self.speed else 10 ** 9
+        left = round(age * self.speed) if self.speed else 10**9
         typed = []
         for text, style in rows:
             typed.append((text[:left], style))
@@ -68,19 +69,23 @@ class Page(Content):
         heights = [LINE[style] for _, style in rows]
         view = inner.h - 8
         first = 0
-        while sum(heights[first:len(typed)]) > view:
+        while sum(heights[first : len(typed)]) > view:
             first += 1
         y = inner.y + 4
         for text, style in typed[first:]:
-            c.text(inner.x + 7, y + (0 if style != "heading" else 1), text, style, t.bar if style == "heading" else t.ink)
+            c.text(
+                inner.x + 7, y + (0 if style != "heading" else 1), text, style, t.bar if style == "heading" else t.ink
+            )
             y += LINE[style]
-        if left < 0 or age % 1 < .6:
+        if left < 0 or age % 1 < 0.6:
             text, style = typed[-1]
             x, h = inner.x + 8 + width(text, style), LINE[style]
             c.rect(Box(x, y - h + (6 if h > 20 else 1), 2 if h > 20 else 1, h - (8 if h > 20 else 3)), t.ink)
         if sum(heights) > view:
             last = next(n for n in range(len(rows)) if sum(heights[n:]) <= view)
-            widgets.scroll_bar(c, Box(inner.right - BAR, inner.y, BAR, inner.h), first / max(1, last), view / sum(heights))
+            widgets.scroll_bar(
+                c, Box(inner.right - BAR, inner.y, BAR, inner.h), first / max(1, last), view / sum(heights)
+            )
 
 
 @dataclass
@@ -91,8 +96,8 @@ class Terminal(Content):
     speed: float = 24.0
     size = (360, 200)
     icon = "terminal"
-    ANSWER = .12      # seconds between two lines of an answer
-    PAUSE = .35       # seconds after a typed line
+    ANSWER = 0.12  # seconds between two lines of an answer
+    PAUSE = 0.35  # seconds after a typed line
 
     def _spent(self, line: str) -> float:
         return (len(line) - 2) / self.speed + self.PAUSE if line.startswith("$ ") else self.ANSWER
@@ -112,16 +117,16 @@ class Terminal(Content):
             if line.startswith("$ "):
                 n = int(age * self.speed)
                 typing = n < len(line) - 2
-                shown += [(part, True) for part in wrap(line[:2 + n], "terminal", inner.w - 14)]
+                shown += [(part, True) for part in wrap(line[: 2 + n], "terminal", inner.w - 14)]
             else:
                 shown += [(part, False) for part in wrap(line, "terminal", inner.w - 14)]
             age -= self._spent(line)
-        shown = shown[-((inner.h - 8) // LINE["terminal"]):]
+        shown = shown[-((inner.h - 8) // LINE["terminal"]) :]
         y = inner.y + 3
         for text, typed in shown:
             c.text(inner.x + 7, y, text, "terminal", t.label if typed else t.phosphor)
             y += LINE["terminal"]
-        if typing or age % 1 < .6:
+        if typing or age % 1 < 0.6:
             x = inner.x + 8 + width(shown[-1][0], "terminal") if shown and shown[-1][1] else inner.x + 7
             y -= LINE["terminal"] if shown and shown[-1][1] else 0
             if y + 13 < inner.bottom:
@@ -134,11 +139,11 @@ class Film(Content):
 
     path: Path
     start: float = 0.0
-    focus: tuple[float, float] = (.5, .5)
+    focus: tuple[float, float] = (0.5, 0.5)
     zoom: float = 1.0
     slow: float = 1.0
     fps: float = 10.0
-    shown: float = 5.0       # seconds that the scene shows, set by the timeline
+    shown: float = 5.0  # seconds that the scene shows, set by the timeline
     size = (400, 300)
     icon = "film"
 
@@ -150,11 +155,13 @@ class Film(Content):
         """The picture at the double size, the controls under it."""
         pic = Box(room.x + 1, room.y + 1, room.w - 2, room.h - PLAYER_BAR - 2)
         frames = self.frames(pic.w, pic.h)
-        i = max(0, int(age * self.fps + .001)) % len(frames)
+        i = max(0, int(age * self.fps + 0.001)) % len(frames)
         c.picture(pic, frames[i])
         length = len(frames) / self.fps
         clock = f"{int(i / self.fps) // 60:02d}:{int(i / self.fps) % 60:02d}"
-        widgets.player_bar(c, Box(room.x + 2, room.bottom - PLAYER_BAR + 3, room.w - 4, 19), i / self.fps / length, clock)
+        widgets.player_bar(
+            c, Box(room.x + 2, room.bottom - PLAYER_BAR + 3, room.w - 4, 19), i / self.fps / length, clock
+        )
 
 
 @lru_cache(3)
@@ -167,7 +174,7 @@ class Picture(Content):
     """A photo at the double size."""
 
     path: Path
-    focus: tuple[float, float] = (.5, .5)
+    focus: tuple[float, float] = (0.5, 0.5)
     zoom: float = 1.0
     size = (300, 250)
     icon = "picture"
@@ -208,7 +215,7 @@ class Listing(Content):
         for i in range(count):
             columns.append(x)
             x += max(width(r[i], "mono") for r in self.rows if len(r) > i) + 14
-        for j, row in enumerate(self.rows[first:first + fit]):
+        for j, row in enumerate(self.rows[first : first + fit]):
             y = inner.y + 4 + j * 18
             lit = first + j == chosen
             if lit:
@@ -301,8 +308,16 @@ class Progress(Content):
         widgets.progress(c, Box(room.x + 12, room.y + 30, room.w - 24, 20), part)
 
 
-KINDS: dict[str, type[Content]] = {"text": Page, "terminal": Terminal, "film": Film, "picture": Picture, "list": Listing,
-                                   "plot": Plot, "dialog": Dialog, "progress": Progress}
+KINDS: dict[str, type[Content]] = {
+    "text": Page,
+    "terminal": Terminal,
+    "film": Film,
+    "picture": Picture,
+    "list": Listing,
+    "plot": Plot,
+    "dialog": Dialog,
+    "progress": Progress,
+}
 
 
 def as_lines(text: str) -> list[str]:

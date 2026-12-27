@@ -1,4 +1,5 @@
 """Letters without smoothing. All fonts are free (SIL Open Font License) and lie in the package."""
+
 from __future__ import annotations
 
 from functools import lru_cache

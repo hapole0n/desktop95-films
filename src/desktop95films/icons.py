@@ -1,4 +1,5 @@
 """Pixel icons: one sheet, every icon at 32 and at 16 pixels. The names stand in icons.txt in the order of the sheet."""
+
 from __future__ import annotations
 
 from functools import lru_cache

@@ -1,4 +1,5 @@
 """The command desktop95."""
+
 from __future__ import annotations
 
 import argparse
@@ -33,7 +34,8 @@ def readme_code(files: list[Path], shown: int, alt: str) -> str:
 
 
 EPILOG = "Code for the README (render prints it with your names):\n\n" + readme_code(
-    [Path("header.avif"), Path("header.webp")], 840, "What happens in the film, for people who cannot see it")
+    [Path("header.avif"), Path("header.webp")], 840, "What happens in the film, for people who cannot see it"
+)
 
 
 def new(a: argparse.Namespace) -> int:
@@ -41,8 +43,11 @@ def new(a: argparse.Namespace) -> int:
     if a.scene.exists():
         print(f"{a.scene} exists already, nothing was written. Choose another name.", file=sys.stderr)
         return 1
-    a.scene.write_text(STARTER.read_text(encoding="utf-8").replace("header.yaml", a.scene.name), encoding="utf-8", newline="\n")
-    print(f"{a.scene} written. Next: desktop95 render {a.scene} {a.scene.with_suffix('.avif')} --webp {a.scene.with_suffix('.webp')}")
+    a.scene.write_text(
+        STARTER.read_text(encoding="utf-8").replace("header.yaml", a.scene.name), encoding="utf-8", newline="\n"
+    )
+    avif, webp = a.scene.with_suffix(".avif"), a.scene.with_suffix(".webp")
+    print(f"{a.scene} written. Next: desktop95 render {a.scene} {avif} --webp {webp}")
     return 0
 
 
@@ -110,15 +115,22 @@ def draw_icons(a: argparse.Namespace) -> int:
 
 def parser() -> argparse.ArgumentParser:
     """All commands and their options."""
-    p = argparse.ArgumentParser("desktop95", description="Draws films of a desktop from 1995 for README files.", epilog=EPILOG,
-                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(
+        "desktop95",
+        description="Draws films of a desktop from 1995 for README files.",
+        epilog=EPILOG,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(required=True, metavar="COMMAND")
 
     def command(name: str, run: object, text: str) -> argparse.ArgumentParser:
-        q = sub.add_parser(name, help=text, description=text, epilog=EPILOG, formatter_class=argparse.RawDescriptionHelpFormatter)
+        q = sub.add_parser(
+            name, help=text, description=text, epilog=EPILOG, formatter_class=argparse.RawDescriptionHelpFormatter
+        )
         q.set_defaults(run=run)
         return q
+
     q = command("new", new, "write a short scene file to begin with")
     q.add_argument("scene", type=Path)
     q = command("check", check, "look for mistakes in a scene file, without drawing")
@@ -133,10 +145,18 @@ def parser() -> argparse.ArgumentParser:
     q.add_argument("--webp", type=Path, help="the same film for browsers without AVIF")
     q.add_argument("--gif", type=Path)
     q.add_argument("--mp4", type=Path)
-    q.add_argument("--quality", type=int, help="AVIF: 0 to 63, smaller is better (32). WebP: 0 to 100, larger is better (70)")
+    q.add_argument(
+        "--quality", type=int, help="AVIF: 0 to 63, smaller is better (32). WebP: 0 to 100, larger is better (70)"
+    )
     q.add_argument("--webp-quality", type=int, default=70, help="quality of the file after --webp")
-    q.add_argument("--chroma", choices=("420", "444"), default="420", help="AVIF: 444 keeps the colour of every pixel, slower")
-    q.add_argument("--half-gif", action="store_true", help="GIF at half the size, one pixel of the desktop is one pixel of the file")
+    q.add_argument(
+        "--chroma", choices=("420", "444"), default="420", help="AVIF: 444 keeps the colour of every pixel, slower"
+    )
+    q.add_argument(
+        "--half-gif",
+        action="store_true",
+        help="GIF at half the size, one pixel of the desktop is one pixel of the file",
+    )
     q = command("icons", draw_icons, "draw all icons with their names")
     q.add_argument("out", type=Path)
     return p

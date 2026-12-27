@@ -3,6 +3,7 @@
 The timeline is built once. After that the state of the desktop at any second is a plain function of the time, so single
 frames can be drawn in any order and the length of the film is known before the first frame.
 """
+
 from __future__ import annotations
 
 import math
@@ -13,10 +14,10 @@ from .canvas import Box
 from .contents import Dialog, Film
 from .scene import Scene, Step
 
-SPEED = 650.0       # pixels of the desktop per second
-CLICK = .2          # seconds that a click is seen
-FLIGHT = .3         # seconds of the title bar on its way from the shortcut to the window
-END = 1.5           # seconds after the last step when the file does not end with wait
+SPEED = 650.0  # pixels of the desktop per second
+CLICK = 0.2  # seconds that a click is seen
+FLIGHT = 0.3  # seconds of the title bar on its way from the shortcut to the window
+END = 1.5  # seconds after the last step when the file does not end with wait
 Point = tuple[int, int]
 
 
@@ -43,11 +44,11 @@ class Life:
     name: str
     box: Box
     begin: float
-    source: Box | None = None                   # where its title bar comes from
+    source: Box | None = None  # where its title bar comes from
     end: float = math.inf
     drags: list[Move] = field(default_factory=list)
     fronts: list[float] = field(default_factory=list)
-    pressed: float = math.inf                   # when its cross or its button is pressed
+    pressed: float = math.inf  # when its cross or its button is pressed
 
     def place(self, t: float) -> Box:
         """The box at the second t."""
@@ -68,10 +69,10 @@ class State:
 
     pointer: Point
     clicking: bool
-    windows: list[Life]                         # from the back to the front
-    tasks: list[Life]                           # in the order of the task bar
+    windows: list[Life]  # from the back to the front
+    tasks: list[Life]  # in the order of the task bar
     flying: tuple[Life, float] | None
-    chosen: str | None                          # the shortcut that is dark
+    chosen: str | None  # the shortcut that is dark
     menu: bool
     start_pressed: bool
 
@@ -79,14 +80,14 @@ class State:
 class Timeline:
     """All times of a scene."""
 
-    def __init__(self, scene: Scene):
+    def __init__(self, scene: Scene) -> None:
         self.scene = scene
         self.moves: list[Move] = []
         self.clicks: list[float] = []
         self.lives: list[Life] = []
         self.menus: list[tuple[float, float]] = []
         self.chosen: list[tuple[float, float, str]] = []
-        self.starts: list[int] = []             # index of the first life of every step, used by the notes
+        self.starts: list[int] = []  # index of the first life of every step, used by the notes
         self._at: Point = (scene.size[0] * 2 // 3, scene.size[1] * 2 // 3)
         self.t = 0.0
         for name in scene.already_open:
@@ -96,7 +97,7 @@ class Timeline:
         if scene.steps and scene.steps[-1].kind != "wait":
             self.t += END
         self.duration = self.t
-        if self.moves:                          # the film is a loop: the pointer begins where it stops
+        if self.moves:  # the film is a loop: the pointer begins where it stops
             first = self.moves[0]
             self.moves[0] = Move(first.begin, first.end, self.moves[-1].b, first.b)
         for life in self.lives:
@@ -112,14 +113,14 @@ class Timeline:
                 spans = [min(x.end, self.duration) - x.begin for x in self.lives if x.name == window.name]
                 window.content.shown = max([1 / self.scene.fps, *spans])
 
-    # helpers of the steps -----------------------------------------------------------------------------------------------
+    # helpers of the steps
     def _life(self, name: str) -> Life:
         return next(x for x in reversed(self.lives) if x.name == name and x.end == math.inf)
 
     def _go(self, to: Point) -> None:
         way = math.dist(self._at, to)
         if way > 1:
-            end = self.t + min(.95, max(.35, way / SPEED))
+            end = self.t + min(0.95, max(0.35, way / SPEED))
             self.moves.append(Move(self.t, end, self._at, to))
             self._at, self.t = to, end
 
@@ -128,17 +129,17 @@ class Timeline:
         self.t += CLICK
 
     def _appear(self, name: str, source: Box | None) -> None:
-        self.t += FLIGHT if source else .15
+        self.t += FLIGHT if source else 0.15
         self.lives.append(Life(name, self.scene.windows[name].box, self.t, source))
 
-    # one function for every kind of step --------------------------------------------------------------------------------
+    # one function for every kind of step
     def _wait(self, step: Step) -> None:
         if step.seconds is not None:
             self.t += step.seconds
             return
         life = max((x for x in self.lives if x.end == math.inf), key=lambda x: x.front(self.t))
         window = self.scene.windows[life.name]
-        self.t = max(self.t, life.begin + window.content.seconds(window.room())) + .3
+        self.t = max(self.t, life.begin + window.content.seconds(window.room())) + 0.3
 
     def _open(self, step: Step) -> None:
         box = self.scene.shortcut_boxes().get(step.window)
@@ -187,8 +188,8 @@ class Timeline:
         self._go((b.x + grip[0], b.y + grip[1]))
         life.fronts.append(self.t)
         self.clicks.append(self.t)
-        self.t += .1
-        end = self.t + min(1.2, max(.5, math.dist((b.x, b.y), step.to) / SPEED * 1.6))
+        self.t += 0.1
+        end = self.t + min(1.2, max(0.5, math.dist((b.x, b.y), step.to) / SPEED * 1.6))
         life.drags.append(Move(self.t, end, (b.x, b.y), step.to))
         to = (step.to[0] + grip[0], step.to[1] + grip[1])
         self.moves.append(Move(self.t, end, self._at, to))
@@ -202,7 +203,7 @@ class Timeline:
         life.fronts.append(self.t)
         self._press()
 
-    # reading ------------------------------------------------------------------------------------------------------------
+    # reading
     def menu_names(self) -> list[str]:
         """The windows in the start menu: all but the dialogs."""
         return [w.name for w in self.scene.windows.values() if w.kind != "dialog"]
@@ -212,11 +213,20 @@ class Timeline:
         past = [m for m in self.moves if m.begin <= t]
         pointer = past[-1].at(t) if past else self.moves[0].a if self.moves else self._at
         alive = [x for x in self.lives if x.begin <= t < x.end]
-        flying = next(((x, 1 - (x.begin - t) / FLIGHT) for x in self.lives if x.source and x.begin - FLIGHT <= t < x.begin), None)
+        flying = next(
+            ((x, 1 - (x.begin - t) / FLIGHT) for x in self.lives if x.source and x.begin - FLIGHT <= t < x.begin), None
+        )
         menu = any(a <= t < b for a, b in self.menus)
-        return State(pointer, any(c <= t < c + CLICK for c in self.clicks), sorted(alive, key=lambda x: x.front(t)), alive, flying,
-                     next((n for a, b, n in self.chosen if a <= t < b), None), menu,
-                     menu or any(a - CLICK / 2 <= t < b for a, b in self.menus))
+        return State(
+            pointer,
+            any(c <= t < c + CLICK for c in self.clicks),
+            sorted(alive, key=lambda x: x.front(t)),
+            alive,
+            flying,
+            next((n for a, b, n in self.chosen if a <= t < b), None),
+            menu,
+            menu or any(a - CLICK / 2 <= t < b for a, b in self.menus),
+        )
 
     def notes(self) -> list[str]:
         """Advice about things that are allowed but do not look good."""
@@ -226,9 +236,13 @@ class Timeline:
             seen = min(life.end, self.duration) - life.begin
             need = window.content.seconds(window.room())
             if isinstance(window.content, Film) and seen < 3:
-                out.append(f"film '{life.name}' is seen for {seen:.1f} s. Under 3 s nobody recognises it: add a wait after it.")
-            elif need > seen + .05:
-                out.append(f"window '{life.name}' needs {need:.1f} s and is seen for {seen:.1f} s: add '- wait: typed' after it.")
+                out.append(
+                    f"film '{life.name}' is seen for {seen:.1f} s. Under 3 s nobody recognises it: add a wait after it."
+                )
+            elif need > seen + 0.05:
+                out.append(
+                    f"window '{life.name}' needs {need:.1f} s and is seen for {seen:.1f} s: add '- wait: typed'."
+                )
         if self.duration > 60:
             out.append(f"the film lasts {self.duration:.0f} s. Few readers of a page wait that long.")
         return out

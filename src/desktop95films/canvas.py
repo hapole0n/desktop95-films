@@ -1,9 +1,10 @@
 """The canvas: one unit is one pixel of the old desktop and becomes 2 x 2 pixels of the exported picture.
 
-Lines, letters and icons are drawn at that small size without smoothing. Photos and films are not: they are kept at the double
-size. On the small canvas their place is filled with a key colour, whatever is drawn later covers it as usual, and the
-places that still have the key colour are filled with the sharp picture at the end.
+Lines, letters and icons are drawn at that small size without smoothing. Photos and films are not: they are kept at the
+double size. On the small canvas their place is filled with a key colour, whatever is drawn later covers it as usual,
+and the places that still have the key colour are filled with the sharp picture at the end.
 """
+
 from __future__ import annotations
 
 from typing import NamedTuple
@@ -54,7 +55,7 @@ class Box(NamedTuple):
 class Canvas:
     """A desktop to draw on."""
 
-    def __init__(self, w: int, h: int, theme: Theme | None = None):
+    def __init__(self, w: int, h: int, theme: Theme | None = None) -> None:
         self.theme = theme or Theme()
         self.w, self.h = w, h
         self.image = Image.new("RGB", (w, h), self.theme.desk)
@@ -77,7 +78,9 @@ class Canvas:
         """A line through whole pixels."""
         self.draw.line(points, fill=fill, width=thick)
 
-    def text(self, x: int, y: int, text: str, style: str = "ui", fill: Colour | None = None, anchor: str = "la") -> None:
+    def text(
+        self, x: int, y: int, text: str, style: str = "ui", fill: Colour | None = None, anchor: str = "la"
+    ) -> None:
         """A line of text. The anchor is the one of Pillow: la left, ra right, ma middle."""
         self.draw.text((x, y), text, font=font(style), fill=fill or self.theme.ink, anchor=anchor)
 
@@ -89,7 +92,10 @@ class Canvas:
         """An icon, mixed with a colour when it is chosen."""
         im = icon(name, size)
         if tint:
-            im = Image.merge("RGBA", (*Image.blend(im.convert("RGB"), Image.new("RGB", im.size, tint), .5).split(), im.getchannel("A")))
+            im = Image.merge(
+                "RGBA",
+                (*Image.blend(im.convert("RGB"), Image.new("RGB", im.size, tint), 0.5).split(), im.getchannel("A")),
+            )
         self.image.paste(im, (x, y), im)
 
     def picture(self, b: Box, pixels: np.ndarray) -> None:
@@ -109,6 +115,6 @@ class Canvas:
             if x0 >= x1 or y0 >= y1:
                 continue
             seen = (small[y0:y1, x0:x1] == key).all(-1).repeat(SCALE, 0).repeat(SCALE, 1)
-            part = pixels[SCALE * (y0 - b.y):SCALE * (y1 - b.y), SCALE * (x0 - b.x):SCALE * (x1 - b.x)]
-            big[SCALE * y0:SCALE * y1, SCALE * x0:SCALE * x1][seen] = part[seen]
+            part = pixels[SCALE * (y0 - b.y) : SCALE * (y1 - b.y), SCALE * (x0 - b.x) : SCALE * (x1 - b.x)]
+            big[SCALE * y0 : SCALE * y1, SCALE * x0 : SCALE * x1][seen] = part[seen]
         return big

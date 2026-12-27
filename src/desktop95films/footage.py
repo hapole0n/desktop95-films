@@ -1,4 +1,5 @@
 """Photos and films for the windows, cut to the window at the double size."""
+
 from __future__ import annotations
 
 import subprocess
@@ -11,8 +12,8 @@ from .canvas import SCALE
 from .ffmpeg import find_ffmpeg
 
 
-def photo(path: Path, w: int, h: int, focus: tuple[float, float] = (.5, .5), zoom: float = 1.0) -> np.ndarray:
-    """A picture that fills a box of w x h. The focus is the point (0 to 1) that stays in the middle as far as possible."""
+def photo(path: Path, w: int, h: int, focus: tuple[float, float] = (0.5, 0.5), zoom: float = 1.0) -> np.ndarray:
+    """A picture that fills a box of w x h. The focus (0 to 1) stays in the middle as far as possible."""
     with Image.open(path) as im:
         im = ImageOps.exif_transpose(im).convert("RGB")
     out_w, out_h = SCALE * w, SCALE * h
@@ -24,18 +25,49 @@ def photo(path: Path, w: int, h: int, focus: tuple[float, float] = (.5, .5), zoo
     return np.asarray(im.resize((out_w, out_h), Image.Resampling.LANCZOS, box=box))
 
 
-def film(path: Path, w: int, h: int, fps: float, seconds: float, start: float = 0.0,
-         focus: tuple[float, float] = (.5, .5), zoom: float = 1.0, slow: float = 1.0, sharpen: float = .4) -> np.ndarray:
+def film(
+    path: Path,
+    w: int,
+    h: int,
+    fps: float,
+    seconds: float,
+    start: float = 0.0,
+    focus: tuple[float, float] = (0.5, 0.5),
+    zoom: float = 1.0,
+    slow: float = 1.0,
+    sharpen: float = 0.4,
+) -> np.ndarray:
     """Frames of a film for a box of w x h, an array (frames, height, width, 3).
 
     slow=2 shows every second for two seconds. The small film is sharpened a little after it was made smaller.
     """
     out_w, out_h = SCALE * w, SCALE * h
     fill_w, fill_h = 2 * round(out_w * zoom / 2), 2 * round(out_h * zoom / 2)
-    chain = (f"setpts={slow}*(PTS-STARTPTS),fps={fps},scale={fill_w}:{fill_h}:force_original_aspect_ratio=increase:flags=lanczos,"
-             f"crop={out_w}:{out_h}:'max(0,min(iw*{focus[0]}-ow/2,iw-ow))':'max(0,min(ih*{focus[1]}-oh/2,ih-oh))',unsharp=5:5:{sharpen}")
-    cmd = [find_ffmpeg(), "-v", "error", "-ss", str(start), "-t", str(seconds / slow + .5), "-i", str(path), "-an", "-vf", chain,
-           "-frames:v", str(max(1, round(seconds * fps))), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    chain = (
+        f"setpts={slow}*(PTS-STARTPTS),fps={fps},scale={fill_w}:{fill_h}:force_original_aspect_ratio=increase:flags=lanczos,"
+        f"crop={out_w}:{out_h}:'max(0,min(iw*{focus[0]}-ow/2,iw-ow))':'max(0,min(ih*{focus[1]}-oh/2,ih-oh))',unsharp=5:5:{sharpen}"
+    )
+    cmd = [
+        find_ffmpeg(),
+        "-v",
+        "error",
+        "-ss",
+        str(start),
+        "-t",
+        str(seconds / slow + 0.5),
+        "-i",
+        str(path),
+        "-an",
+        "-vf",
+        chain,
+        "-frames:v",
+        str(max(1, round(seconds * fps))),
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "rgb24",
+        "-",
+    ]
     done = subprocess.run(cmd, capture_output=True, check=False)
     frames = np.frombuffer(done.stdout, np.uint8)
     if done.returncode or not frames.size:

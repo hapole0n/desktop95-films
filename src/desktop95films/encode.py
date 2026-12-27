@@ -1,4 +1,5 @@
 """Writes the frames as AVIF, WebP, GIF or MP4, and reads such files back to measure them."""
+
 from __future__ import annotations
 
 import subprocess
@@ -12,10 +13,13 @@ from PIL import Image
 
 from .ffmpeg import encoders, find_ffmpeg
 
-# The tags say which formula made the colours. Without them a browser guesses, and grey windows turn green or pink.
-TAGS = ("-color_primaries", "bt709", "-color_trc", "iec61966-2-1", "-colorspace", "bt709")
 # Every pixel of the desktop is 2 x 2 pixels of the picture, so the mean of four pixels (area) loses no colour in 4:2:0.
-TO_YUV = "scale=in_range=pc:out_range={range}:out_color_matrix=bt709:flags=area+accurate_rnd+full_chroma_int,format={pixels}"
+# setparams writes into the file which formula made the colours. The options -colorspace and -color_primaries are not
+# enough: ffmpeg 9 leaves "unknown" in the AVIF, then every browser guesses and grey windows may turn green or pink.
+TO_YUV = (
+    "scale=in_range=pc:out_range={range}:out_color_matrix=bt709:flags=area+accurate_rnd+full_chroma_int,"
+    "format={pixels},setparams=range={range}:color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709"
+)
 
 
 class Frames(Protocol):
@@ -34,8 +38,26 @@ class Frames(Protocol):
 def _pipe(movie: Frames, path: Path, options: Sequence[str]) -> None:
     """Sends the frames to ffmpeg one after another, so a long film needs no memory."""
     w, h = movie.size
-    cmd = [find_ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{movie.fps:g}", "-i", "-",
-           *options, "-map_metadata", "-1", str(path)]
+    cmd = [
+        find_ffmpeg(),
+        "-v",
+        "error",
+        "-y",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "rgb24",
+        "-s",
+        f"{w}x{h}",
+        "-r",
+        f"{movie.fps:g}",
+        "-i",
+        "-",
+        *options,
+        "-map_metadata",
+        "-1",
+        str(path),
+    ]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE) as p:
         assert p.stdin and p.stderr
         try:
@@ -58,26 +80,65 @@ def write_avif(movie: Frames, path: Path, quality: int = 32, chroma: str = "420"
     colour = TO_YUV.format(range="pc", pixels="yuv444p" if chroma == "444" else "yuv420p")
     key = str(max(1, round(10 * movie.fps)))
     if chroma == "420" and "libsvtav1" in known:
-        codec = ["-c:v", "libsvtav1", "-preset", str(preset), "-crf", str(quality), "-g", key, "-svtav1-params", "tune=0:scm=1"]
+        codec = [
+            "-c:v",
+            "libsvtav1",
+            "-preset",
+            str(preset),
+            "-crf",
+            str(quality),
+            "-g",
+            key,
+            "-svtav1-params",
+            "tune=0:scm=1",
+        ]
     elif "libaom-av1" in known:
-        codec = ["-c:v", "libaom-av1", "-cpu-used", str(preset), "-crf", str(quality), "-b:v", "0", "-g", key, "-row-mt", "1",
-                 "-aom-params", "tune-content=screen"]
+        codec = [
+            "-c:v",
+            "libaom-av1",
+            "-cpu-used",
+            str(preset),
+            "-crf",
+            str(quality),
+            "-b:v",
+            "0",
+            "-g",
+            key,
+            "-row-mt",
+            "1",
+            "-aom-params",
+            "tune-content=screen",
+        ]
     else:
         raise RuntimeError("this ffmpeg cannot write AV1. Run: pip install imageio-ffmpeg, or use a newer ffmpeg")
-    _pipe(movie, path, ["-vf", colour, *codec, *TAGS, "-color_range", "pc", "-loop", "0"])
+    _pipe(movie, path, ["-vf", colour, *codec, "-loop", "0"])
 
 
 def write_mp4(movie: Frames, path: Path, quality: int = 16) -> None:
     """H.264 for places that show only films."""
     colour = TO_YUV.format(range="tv", pixels="yuv420p")
-    _pipe(movie, path, ["-vf", colour, "-c:v", "libx264", "-preset", "slow", "-crf", str(quality), *TAGS, "-color_range", "tv",
-                        "-movflags", "+faststart"])
+    _pipe(
+        movie,
+        path,
+        [
+            "-vf",
+            colour,
+            "-c:v",
+            "libx264",
+            "-preset",
+            "slow",
+            "-crf",
+            str(quality),
+            "-movflags",
+            "+faststart",
+        ],
+    )
 
 
 class _Sequence(Image.Image):
     """Lets Pillow ask for one frame after another instead of holding all of them in memory."""
 
-    def __init__(self, movie: Frames, make: object = None):
+    def __init__(self, movie: Frames, make: object = None) -> None:
         super().__init__()
         self._movie, self._make = movie, make or Image.fromarray
         self._at = -1
@@ -107,19 +168,30 @@ def durations(count: int, fps: float) -> list[int]:
 def write_webp(movie: Frames, path: Path, quality: int = 70, lossless: bool = False, every: int = 1) -> None:
     """Animated WebP. Every frame is complete (kmax=1) unless every is larger.
 
-    The encoder may leave out parts of a frame that changed only a little. In a slow sky the errors of many frames add up to
-    visible blocks, complete frames do not have them.
+    The encoder may leave out parts of a frame that changed only a little. In a slow sky the errors of many frames add
+    up to visible blocks, complete frames do not have them.
     """
     first = _Sequence(movie)
     keys = {"kmin": 0, "kmax": 1} if every == 1 else {"kmin": every - 1, "kmax": every}
-    first.save(path, "WEBP", save_all=True, duration=durations(len(movie), movie.fps), loop=0, quality=quality, lossless=lossless, method=4,
-               minimize_size=False, **({} if lossless else {"use_sharp_yuv": True}), **keys)
+    first.save(
+        path,
+        "WEBP",
+        save_all=True,
+        duration=durations(len(movie), movie.fps),
+        loop=0,
+        quality=quality,
+        lossless=lossless,
+        method=4,
+        minimize_size=False,
+        **({} if lossless else {"use_sharp_yuv": True}),
+        **keys,
+    )
 
 
 class _Half:
     """The same film at the size of the old desktop."""
 
-    def __init__(self, movie: Frames):
+    def __init__(self, movie: Frames) -> None:
         self._movie, self.fps, self.size = movie, movie.fps, (movie.size[0] // 2, movie.size[1] // 2)
 
     def __len__(self) -> int:
@@ -149,7 +221,9 @@ def _palette(movie: Frames) -> Image.Image:
         out.putpalette(flat + flat[-3:] * (256 - len(flat) // 3))
         return out
     picks = np.linspace(0, len(movie) - 1, min(16, len(movie))).astype(int)
-    return Image.fromarray(np.concatenate([movie.frame(int(i))[::2, ::2] for i in picks])).quantize(256, Image.Quantize.MEDIANCUT, kmeans=1)
+    return Image.fromarray(np.concatenate([movie.frame(int(i))[::2, ::2] for i in picks])).quantize(
+        256, Image.Quantize.MEDIANCUT, kmeans=1
+    )
 
 
 def write_gif(movie: Frames, path: Path, half: bool = False) -> None:
@@ -168,9 +242,16 @@ def write_gif(movie: Frames, path: Path, half: bool = False) -> None:
             return im
         return Image.fromarray(frame).quantize(palette=palette, dither=Image.Dither.NONE)
 
-    ends = [round(100 * (i + 1) / movie.fps) * 10 for i in range(len(movie))]      # a GIF counts in hundredths of a second
-    _Sequence(source, indexed).save(path, "GIF", save_all=True, duration=[b - a for a, b in zip([0, *ends], ends, strict=False)], loop=0,
-                                    optimize=False, disposal=1)
+    ends = [round(100 * (i + 1) / movie.fps) * 10 for i in range(len(movie))]  # a GIF counts in hundredths of a second
+    _Sequence(source, indexed).save(
+        path,
+        "GIF",
+        save_all=True,
+        duration=[b - a for a, b in zip([0, *ends], ends, strict=False)],
+        loop=0,
+        optimize=False,
+        disposal=1,
+    )
 
 
 def write(movie: Frames, path: Path, quality: int | None = None, chroma: str = "420", half_gif: bool = False) -> int:

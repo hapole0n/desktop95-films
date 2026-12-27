@@ -1,4 +1,5 @@
 """Finds an ffmpeg that can write AV1: first the one of the system, then the one that comes with imageio-ffmpeg."""
+
 from __future__ import annotations
 
 import shutil
@@ -19,6 +20,7 @@ def find_ffmpeg() -> str:
     found = [shutil.which("ffmpeg")]
     try:
         import imageio_ffmpeg
+
         found.append(imageio_ffmpeg.get_ffmpeg_exe())
     except (ImportError, RuntimeError):
         pass
