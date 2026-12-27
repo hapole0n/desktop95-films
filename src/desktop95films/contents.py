@@ -39,6 +39,7 @@ class Page(Content):
     lines: list[str]
     style: str = "ui"
     speed: float = 30.0
+    heading: bool = True  # False for code, where # begins a comment
     size = (330, 190)
     icon = "notepad"
 
@@ -46,7 +47,7 @@ class Page(Content):
         """Pairs of text and style, broken so that they fit into the window."""
         out = []
         for line in self.lines:
-            style, line = ("heading", line[2:]) if line.startswith("# ") else (self.style, line)
+            style, line = ("heading", line[2:]) if self.heading and line.startswith("# ") else (self.style, line)
             out += [(part, style) for part in wrap(line, style, room.w - BAR - 16)]
         return out
 
@@ -310,6 +311,7 @@ class Progress(Content):
 
 KINDS: dict[str, type[Content]] = {
     "text": Page,
+    "code": Page,
     "terminal": Terminal,
     "film": Film,
     "picture": Picture,

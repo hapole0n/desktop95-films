@@ -84,6 +84,10 @@ def test_wrapped_text_fits():
     assert "".join(rows).replace(" ", "") == "Alonglinewithaveryveryverylongwordthatdoesnotfitinside"
 
 
+def test_code_keeps_its_indentation():
+    assert text.wrap("    size: [1, 2]", "mono", 400) == ["    size: [1, 2]"]
+
+
 def test_icons_have_two_sizes_and_hard_edges():
     assert len(set(icons.NAMES)) == len(icons.NAMES)
     for name in icons.NAMES:

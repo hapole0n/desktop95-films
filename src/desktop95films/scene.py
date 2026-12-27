@@ -20,6 +20,7 @@ DESKTOP = {"size", "scheme", "colours", "fps", "clock", "start", "start_icon"}
 WINDOW = {"icon", "label", "title", "at", "size", "menu", "status", "shortcut"}
 EXTRA = {
     "text": {"font", "speed"},
+    "code": {"speed"},
     "terminal": {"speed"},
     "film": {"from", "focus", "zoom", "slow"},
     "picture": {"focus", "zoom"},
@@ -269,7 +270,9 @@ class _Reader:
 
     def content(self, kind: str, d: dict[str, yaml.Node]) -> contents.Content | None:
         node = d[kind]
-        speed = {"speed": self.number(d["speed"], "speed", 0 if kind == "text" else 1, 500, 30)} if "speed" in d else {}
+        speed = (
+            {"speed": self.number(d["speed"], "speed", 1 if kind == "terminal" else 0, 500, 30)} if "speed" in d else {}
+        )
         view = {k: self.pair(d[k], k, 0, 1, (0.5, 0.5)) for k in ("focus",) if k in d}
         view |= {k: self.number(d[k], k, 1, 20, 1) for k in ("zoom",) if k in d}
         seconds = {"duration": self.number(d["seconds"], "seconds", 0.1, 120, 3)} if "seconds" in d else {}
@@ -289,6 +292,8 @@ class _Reader:
                     style = "ui"
             self.letters(node, "\n".join(lines), style)
             return contents.Terminal(lines, **speed) if kind == "terminal" else contents.Page(lines, style, **speed)
+        if kind == "code":
+            return self.code(node, **speed)
         if kind == "film":
             start = self.number(d["from"], "from", 0, 36000, 0) if "from" in d else 0.0
             slow = self.number(d["slow"], "slow", 0.1, 20, 1) if "slow" in d else 1.0
@@ -315,6 +320,19 @@ class _Reader:
                 self.text(node, kind), self.texts(d["buttons"], "buttons") if "buttons" in d else ["OK"]
             )
         return contents.Progress(self.text(node, kind), **seconds)
+
+    def code(self, node: yaml.Node, **speed: float) -> contents.Content | None:
+        """The lines of a text file, for example of the scene file itself."""
+        path = self.file(node, "code")
+        if not path.is_file():
+            return None
+        try:
+            lines = path.read_text(encoding="utf-8").expandtabs(4).rstrip().split("\n")
+        except UnicodeDecodeError:
+            self.wrong(node, f"'{node.value}' is not a text file", "Give the name of a file with code, saved as UTF-8.")
+            return None
+        self.letters(node, "".join(lines), "mono")
+        return contents.Page(lines, "mono", heading=False, **speed)
 
     def letters(self, node: yaml.Node, written: str, style: str) -> None:
         """Letters that the font does not have would become empty boxes."""

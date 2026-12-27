@@ -1,0 +1,35 @@
+desktop:
+  size: [840, 440]
+  clock: "09:41"
+windows:
+  scene:
+    code: header.yaml
+    title: header.yaml
+    at: [82, 8]
+    size: [340, 394]
+    speed: 60
+  river:
+    film: media/river.mp4
+    title: river.avi
+    at: [430, 8]
+    size: [402, 300]
+  level:
+    plot: media/level.csv
+    title: water level
+    at: [560, 236]
+    size: [264, 166]
+  done:
+    dialog: Put it on top of your README?
+    buttons: [OK]
+steps:
+  - open: scene
+  - open: river
+  - wait: 5
+  - open: level
+  - wait: 3
+  - drag: {window: level, to: [440, 236]}
+  - wait: 2
+  - open: done
+  - wait: 1
+  - click: OK
+  - wait: 2

@@ -106,21 +106,26 @@ def window(
     menu: Sequence[str] = (),
     status: Sequence[str] = (),
     closing: bool = False,
+    small: bool = False,
 ) -> Box:
-    """A window with its three buttons, a menu and a status bar. Returns the room for the content."""
+    """A window with its buttons, a menu and a status bar. Returns the room for the content.
+
+    A small window (dialogs) has only the button with the cross.
+    """
     t = c.theme
     raised(c, b)
     title_bar(c, Box(b.x + 3, b.y + 3, b.w - 6, TITLE), title, icon, active)
     cross = close_box(b)
     o = button(c, cross, pressed=closing)
     stamp(c, CROSS, cross.x + 4 + o, cross.y + 3 + o)
-    biggest = cross.moved(-18, 0)
-    button(c, biggest)
-    c.draw.rectangle([biggest.x + 3, biggest.y + 2, biggest.x + 11, biggest.y + 10], outline=t.ink)
-    c.line([(biggest.x + 3, biggest.y + 3), (biggest.x + 11, biggest.y + 3)], t.ink)
-    least = biggest.moved(-16, 0)
-    button(c, least)
-    c.rect(Box(least.x + 4, least.y + 9, 6, 2), t.ink)
+    if not small:
+        biggest = cross.moved(-18, 0)
+        button(c, biggest)
+        c.draw.rectangle([biggest.x + 3, biggest.y + 2, biggest.x + 11, biggest.y + 10], outline=t.ink)
+        c.line([(biggest.x + 3, biggest.y + 3), (biggest.x + 11, biggest.y + 3)], t.ink)
+        least = biggest.moved(-16, 0)
+        button(c, least)
+        c.rect(Box(least.x + 4, least.y + 9, 6, 2), t.ink)
     top, bottom = b.y + TITLE + 4, b.bottom - 4
     if menu:
         x = b.x + 8

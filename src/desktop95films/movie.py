@@ -65,7 +65,15 @@ class Movie:
         pressed = t + 1e-6 >= life.pressed
         dialog = window.kind == "dialog"
         room = widgets.window(
-            c, life.place(t), window.title, window.icon, active, window.menu, window.status, pressed and not dialog
+            c,
+            life.place(t),
+            window.title,
+            window.icon,
+            active,
+            window.menu,
+            window.status,
+            closing=pressed and not dialog,
+            small=dialog,
         )
         if dialog:
             window.content.pressed = window.content.pressed if pressed else None

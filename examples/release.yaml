@@ -1,0 +1,38 @@
+# Without photos and films. This is the scene that is drawn in four colour schemes.
+desktop:
+  size: [640, 340]
+  scheme: teal
+  clock: "17:05"
+windows:
+  notes:
+    title: release.txt
+    at: [84, 8]
+    size: [270, 150]
+    text: |
+      # Version 2.0
+      Twice as fast on long rivers.
+      The file format did not change.
+  build:
+    title: build
+    at: [270, 76]
+    size: [340, 180]
+    terminal: |
+      $ make test
+      212 passed
+      $ make release
+      wheel 1.4 MB
+      done
+  sent:
+    dialog: Version 2.0 is out.
+    icon: trophy
+    at: [150, 150]
+    size: [260, 112]
+steps:
+  - open: notes
+  - wait: typed
+  - open: build
+  - wait: typed
+  - open: sent
+  - wait: 1.2
+  - click: OK
+  - wait: 1.5

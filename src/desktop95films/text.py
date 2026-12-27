@@ -46,8 +46,10 @@ def has_glyph(char: str, style: str) -> bool:
 
 def wrap(line: str, style: str, room: int) -> list[str]:
     """Breaks a line at spaces so that every part fits into the room. A word that is too long is cut."""
+    words = line.lstrip(" ").split(" ")
+    words[0] = " " * (len(line) - len(line.lstrip(" "))) + words[0]  # code keeps its indentation
     rows, row = [], ""
-    for word in line.split(" "):
+    for word in words:
         longer = f"{row} {word}" if row else word
         if width(longer, style) <= room:
             row = longer
