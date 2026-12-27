@@ -15,7 +15,7 @@ from .ffmpeg import encoders, find_ffmpeg
 
 # Every pixel of the desktop is 2 x 2 pixels of the picture, so the mean of four pixels (area) loses no colour in 4:2:0.
 # setparams writes into the file which formula made the colours. The options -colorspace and -color_primaries are not
-# enough: ffmpeg 9 leaves "unknown" in the AVIF, then a browser takes the older formula and the teal desktop turns green.
+# enough: ffmpeg 9 leaves "unknown" in the AVIF, a browser then takes an older formula and teal turns green.
 TO_YUV = (
     "scale=in_range=pc:out_range={range}:out_color_matrix=bt709:flags=area+accurate_rnd+full_chroma_int,"
     "format={pixels},setparams=range={range}:color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709"
