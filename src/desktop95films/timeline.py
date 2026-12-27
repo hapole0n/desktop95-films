@@ -88,7 +88,7 @@ class Timeline:
         self.lives: list[Life] = []
         self.menus: list[tuple[float, float]] = []
         self.chosen: list[tuple[float, float, str]] = []
-        self.starts: list[int] = []  # index of the first life of every step, used by the notes
+        self.covered: list[str] = []  # notes about clicks that land on another window
         self._at: Point = (scene.size[0] * 2 // 3, scene.size[1] * 2 // 3)
         self.t = 0.0
         for name in scene.already_open:
@@ -125,6 +125,24 @@ class Timeline:
             self.moves.append(Move(self.t, end, self._at, to))
             self._at, self.t = to, end
 
+    def _open_windows(self) -> list[Life]:
+        """The windows that are open now, from the back to the front."""
+        return sorted((x for x in self.lives if x.end == math.inf), key=lambda x: x.front(self.t))
+
+    def _look(self, target: Life | None, name: str) -> None:
+        """Notes when another window lies where the pointer is going to click. Without a target it is a shortcut."""
+        windows = self._open_windows()
+        above = windows[windows.index(target) + 1 :] if target else windows
+        x, y = self._at
+        for other in reversed(above):
+            b = other.place(self.t)
+            if b.x <= x < b.right and b.y <= y < b.bottom:
+                what, help_ = ("window", "add '- focus: {}' before") if target else ("shortcut", "use '- start: {}'")
+                self.covered.append(
+                    f"{what} '{name}' lies under '{other.name}' when it is clicked: {help_.format(name)}."
+                )
+                return
+
     def _press(self) -> None:
         self.clicks.append(self.t)
         self.t += CLICK
@@ -138,7 +156,7 @@ class Timeline:
         if step.seconds is not None:
             self.t += step.seconds
             return
-        life = max((x for x in self.lives if x.end == math.inf), key=lambda x: x.front(self.t))
+        life = self._open_windows()[-1]
         window = self.scene.windows[life.name]
         self.t = max(self.t, life.begin + window.content.seconds(window.room())) + 0.3
 
@@ -148,6 +166,7 @@ class Timeline:
             self._appear(step.window, None)
             return
         self._go((box.x + box.w // 2 + 3, box.y + 16))
+        self._look(None, step.window)
         self.chosen.append((self.t, self.t + CLICK + FLIGHT, step.window))
         self._press()
         self._appear(step.window, box)
@@ -167,6 +186,7 @@ class Timeline:
     def _close(self, step: Step) -> None:
         life = self._life(step.window)
         self._go(widgets.close_box(life.place(self.t)).middle)
+        self._look(life, step.window)
         life.pressed = self.t
         self._press()
         life.end = self.t
@@ -178,6 +198,7 @@ class Timeline:
         assert isinstance(dialog, Dialog)
         b = dialog.button_boxes(window.room(life.place(self.t)))[dialog.buttons.index(step.button)]
         self._go((b.x + b.w * 3 // 4, b.y + b.h * 2 // 3))  # right of the middle, so that its name can still be read
+        self._look(life, step.window)
         life.pressed, life.button = self.t, step.button
         self._press()
         life.end = self.t
@@ -187,6 +208,7 @@ class Timeline:
         b = life.place(self.t)
         grip = (min(90, b.w // 3), 12)
         self._go((b.x + grip[0], b.y + grip[1]))
+        self._look(life, step.window)
         life.fronts.append(self.t)
         self.clicks.append(self.t)
         self.t += 0.1
@@ -231,7 +253,7 @@ class Timeline:
 
     def notes(self) -> list[str]:
         """Advice about things that are allowed but do not look good."""
-        out = []
+        out = list(self.covered)
         for life in self.lives:
             window = self.scene.windows[life.name]
             seen = min(life.end, self.duration) - life.begin

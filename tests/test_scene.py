@@ -47,7 +47,8 @@ def test_good_scene_is_read(tmp_path):
 @pytest.mark.parametrize(
     ("old", "new", "line", "problem", "remedy"),
     [
-        ("    text: Hello", "    txt: Hello", 5, "has no content", "text"),
+        ("    text: Hello", "    txt: Hello", 5, "no setting 'txt'", "Did you mean 'text'?"),
+        ("    text: Hello", "    title: Hello", 5, "has no content", "exactly one"),
         ("    text: Hello", "    text: Hello\n    tittle: x", 6, "no setting 'tittle'", "Did you mean 'title'?"),
         ("    text: Hello", "    text: Hello\n    icon: noteped", 6, "no icon 'noteped'", "Did you mean 'notepad'?"),
         ("    text: Hello", "    film: nowhere.mp4", 5, "no file 'nowhere.mp4'", "folder of the scene file"),
@@ -62,6 +63,7 @@ def test_good_scene_is_read(tmp_path):
         ("  - open: about", "  - opn: about", 11, "no setting 'opn'", "Did you mean 'open'?"),
         ("  - open: about", "  - close: about", 11, "is not open here", "- open: about"),
         ("  - wait: 1", "  - open: about", 14, "already open", "focus: about"),
+        ("  - open: ask", "  - start: ask", 12, "a dialog is not in the start menu", "- open: ask"),
         ("  - wait: 1", "  - wait: soon", 14, "wait is 'soon'", "Write a number"),
         ("  - click: Later", "  - click: Never", 13, "no open window has a button 'Never'", "Open a dialog"),
         ("  - wait: 1", "  - drag: {window: about, to: [600, 0]}", 14, "would leave the desktop", "[310, 142]"),
@@ -70,13 +72,40 @@ def test_good_scene_is_read(tmp_path):
         ("  size: [640, 360]", "  colours: {desk: green}", 2, "'desk' cannot be read", "#008080"),
         ("  size: [640, 360]", "\tsize: [640, 360]", 2, "begins with a tab", "two spaces"),
         ("    text: Hello", "    text: Note: today", 5, "second colon", "in quotes"),
-        ("    text: Hello", "    text: {Hello?, you}", 5, "special sign", "in quotes"),
+        ("    text: Hello", "    text: {Hello?, you}", 5, "special sign", "needs quotes"),
+        ("    at: [90, 10]", "    at: [90, 10", 6, "brackets are not finished", "Close them"),
+        ("    at: [90, 10]", "   at: [90, 10]", 6, "does not begin as deep", "same number of spaces"),
+        ("    at: [90, 10]", "      at: [90, 10]", 6, "begins deeper", "same number of spaces"),
+        ("    text: Hello", "    text:Hello", 5, "no space behind the colon", "with a space"),
+        ("    text: Hello", '    text: "Hello', 5, "a quote is opened here", "closing quote"),
+        ("    text: Hello", "    text: - Hello", 5, "a dash stands behind a colon", "in quotes"),
+        ("    text: Hello", "    text: |\n    Hello", 6, "a line without a colon", "two spaces deeper"),
+        ("dialog: Continue?", "dialog: 'What's up?'", 8, "behind the closing quote", "double quotes"),
+        ("dialog: Continue?", "dialog: *Now*", 8, "special sign of YAML", "in quotes"),
         ("steps:", "step:", 10, "no setting 'step'", "Did you mean 'steps'?"),
     ],
 )
 def test_mistake_names_line_and_remedy(tmp_path, old, new, line, problem, remedy):
     found = mistakes(tmp_path, GOOD.replace(old, new, 1))
     assert any(at == line and problem in what and remedy in how for at, what, how in found), found
+
+
+def test_mistakes_in_windows_and_steps_come_together(tmp_path):
+    """A window that cannot be read does not hide the mistakes in the steps, and it is reported once."""
+    text = GOOD.replace("text: Hello", "txt: Hello\n    icon: foldr").replace("open: ask", "open: asc")
+    text = text.replace("wait: 1", "wait: soon\n  - close: about\n  - wait: typed")
+    assert [(line, what) for line, what, _ in mistakes(tmp_path, text)] == [
+        (5, "window 'about' has no setting 'txt'"),
+        (6, "there is no icon 'foldr'"),
+        (13, "there is no window 'asc'"),
+        (15, "wait is 'soon'"),
+    ]
+
+
+def test_nothing_is_reported_that_only_follows(tmp_path):
+    """After a step that cannot be read nobody knows which windows are open."""
+    assert [m[0] for m in mistakes(tmp_path, GOOD.replace("- open: about", "- opn: about\n  - close: about"))] == [11]
+    assert [m[0] for m in mistakes(tmp_path, GOOD.replace("windows:", "windows: 3\nwindow:"))] == [3, 4]
 
 
 def test_all_mistakes_at_once(tmp_path):
@@ -104,6 +133,17 @@ def test_all_mistakes_at_once(tmp_path):
 )
 def test_nonsense_never_ends_in_a_traceback(tmp_path, text):
     assert mistakes(tmp_path, text)
+
+
+def test_film_is_looked_at_before_it_is_drawn(tmp_path, clip):
+    (tmp_path / "notes.mp4").write_text("no film", encoding="utf-8")
+    text = GOOD.replace("text: Hello", "film: clip.mp4\n    from: 1.5\n    size: [200, 150]")
+    (tmp_path / "scene.yaml").write_text(text, encoding="utf-8")
+    assert load(tmp_path / "scene.yaml").windows["about"].content.start == 1.5
+    ((line, problem, remedy),) = mistakes(tmp_path, text.replace("1.5", "2.5"))
+    assert (line, problem, remedy) == (6, "the film has only 2.0 s, from is 2.5", "Write a smaller number.")
+    ((line, problem, _),) = mistakes(tmp_path, text.replace("clip.mp4", "notes.mp4"))
+    assert (line, problem) == (5, "'notes.mp4' is not a film that ffmpeg can read")
 
 
 def test_missing_file_says_how_to_make_one(tmp_path):

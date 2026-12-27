@@ -96,7 +96,7 @@ def title_bar(c: Canvas, b: Box, title: str, icon: str | None = None, active: bo
     if icon and b.w > 24:
         c.icon(icon, b.x + 2, b.y + 1, 16)
         x += 18
-    c.text(x, b.y + 2, shorten(title, "bold", b.right - x - 56), "bold", t.bartext if active else t.face)
+    c.text(x, b.y + 2, shorten(title, "bold", b.right - x - 56), "bold", t.bartext if active else t.asleep)
 
 
 def window(

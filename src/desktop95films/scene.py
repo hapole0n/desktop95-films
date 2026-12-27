@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import csv
 import difflib
+import math
+import re
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import yaml
 from PIL import Image, UnidentifiedImageError
 
-from . import contents, icons, text, theme, widgets
+from . import contents, footage, icons, text, theme, widgets
 from .canvas import Box
 from .errors import Mistake, SceneError
 
@@ -117,6 +119,7 @@ class _Reader:
     def __init__(self, path: Path) -> None:
         self.path = path
         self.mistakes: list[Mistake] = []
+        self.names: tuple[str, ...] | None = None  # all windows of the file, None when that part cannot be read
 
     # small helpers
     def wrong(self, node: yaml.Node | int, problem: str, remedy: str) -> None:
@@ -152,7 +155,7 @@ class _Reader:
         self.wrong(
             node,
             f"{what} has to be a text",
-            f'Write it behind the colon, in quotes when it has a colon itself: {what}: "12:30"',
+            f'Write it behind the colon. With a colon or a # in it, it needs quotes: {what}: "12:30"',
         )
         return ""
 
@@ -195,6 +198,25 @@ class _Reader:
             )
         return path
 
+    def picture(self, node: yaml.Node, path: Path) -> bool:
+        """True when the file is a picture."""
+        try:
+            Image.open(path).close()
+        except UnidentifiedImageError:
+            self.wrong(
+                node,
+                f"'{node.value}' is not a picture that can be read",
+                "Use PNG, JPEG or WebP. For a film write film: instead of picture:",
+            )
+            return False
+        return True
+
+    def find(self, node: yaml.Node, name: str, scene: Scene) -> bool:
+        """True when the window can be used. One with mistakes of its own is not reported a second time."""
+        if name and self.names is not None and name not in self.names:
+            self.wrong(node, f"there is no window '{name}'", self.nearest(name, self.names))
+        return name in scene.windows
+
     def icon(self, node: yaml.Node) -> str:
         name = self.text(node, "icon")
         if name in icons.NAMES or not name:
@@ -208,7 +230,7 @@ class _Reader:
                 if difflib.get_close_matches(name, icons.NAMES, 1, 0.6)
                 else "The command 'desktop95 icons' draws all of them. For your own icon write the name of a PNG file.",
             )
-        elif self.file(node, "icon").is_file():
+        elif self.file(node, "icon").is_file() and self.picture(node, own):
             return str(own)
         return "window"
 
@@ -245,42 +267,41 @@ class _Reader:
             scene.start_icon = self.icon(d["start_icon"])
 
     def window(self, name: str, node: yaml.Node) -> tuple[Window, dict[str, yaml.Node]] | None:
+        """One window with all its settings, None when it has no content that can be shown."""
         what = f"window '{name}'"
-        keys = [k.value for k, _ in node.value] if isinstance(node, yaml.MappingNode) else []
+        whole = isinstance(node, yaml.MappingNode)
+        keys = [k.value for k, _ in node.value if isinstance(k, yaml.ScalarNode)] if whole else []
         kinds = [k for k in contents.KINDS if k in keys]
-        if len(kinds) != 1:
-            problem = f"{what} has {' and '.join(kinds)}" if kinds else f"{what} has no content"
-            self.wrong(node, problem, f"Give it exactly one of: {', '.join(contents.KINDS)}.")
-            return None
-        kind = kinds[0]
-        d = self.mapping(node, what, WINDOW | {kind} | EXTRA[kind], "text: Hello")
-        content = self.content(kind, d)
-        if content is None:
-            return None
+        allowed = WINDOW | set(kinds or contents.KINDS) | set().union(*(EXTRA[k] for k in kinds or EXTRA))
+        unknown = [k for k in keys if k not in allowed]
+        d = self.mapping(node, what, allowed, "text: Hello")
+        kind = kinds[0] if len(kinds) == 1 else ""
+        if len(kinds) > 1:
+            self.wrong(
+                node, f"{what} has {' and '.join(kinds)}", f"Give it exactly one of: {', '.join(contents.KINDS)}."
+            )
+        elif whole and not kinds and not any(difflib.get_close_matches(k, contents.KINDS, 1, 0.6) for k in unknown):
+            self.wrong(node, f"{what} has no content", f"Give it exactly one of: {', '.join(contents.KINDS)}.")
+        content = self.content(kind, d) if kind in d else None
         label = self.text(d["label"], "label") if "label" in d else name.replace("_", " ").capitalize()
-        icon = self.icon(d["icon"]) if "icon" in d else content.icon
-        if kind == "dialog":
-            content.icon = icon
-        w, h = (int(v) for v in self.pair(d["size"], "size", 60, 1600, content.size)) if "size" in d else content.size
+        title = self.text(d["title"], "title") if "title" in d else label
+        icon = self.icon(d["icon"]) if "icon" in d else content.icon if content else ""
+        size = content.size if content else (300, 200)
+        w, h = (int(v) for v in self.pair(d["size"], "size", 60, 1600, size)) if "size" in d else size
         x, y = (int(v) for v in self.pair(d["at"], "at", 0, 1600, (100, 14))) if "at" in d else (-1, -1)
+        menu = self.texts(d["menu"], "menu") if "menu" in d else []
+        status = self.texts(d["status"], "status") if "status" in d else []
         shown = kind != "dialog"
         if "shortcut" in d:
             answer = self.text(d["shortcut"], "shortcut").lower()
             if answer not in {"true", "false", "yes", "no"}:
                 self.wrong(d["shortcut"], f"shortcut is '{answer}'", "Write true or false.")
             shown = answer in {"true", "yes"}
-        return Window(
-            name,
-            kind,
-            content,
-            icon,
-            label,
-            self.text(d["title"], "title") if "title" in d else label,
-            Box(x, y, w, h),
-            self.texts(d["menu"], "menu") if "menu" in d else [],
-            self.texts(d["status"], "status") if "status" in d else [],
-            shown,
-        ), d
+        if content is None:
+            return None
+        if isinstance(content, contents.Dialog):
+            content.icon = icon
+        return Window(name, kind, content, icon, label, title, Box(x, y, w, h), menu, status, shown), d
 
     def content(self, kind: str, d: dict[str, yaml.Node]) -> contents.Content | None:
         node = d[kind]
@@ -313,18 +334,21 @@ class _Reader:
         if kind == "film":
             start = self.number(d["from"], "from", 0, 36000, 0) if "from" in d else 0.0
             slow = self.number(d["slow"], "slow", 0.1, 20, 1) if "slow" in d else 1.0
-            return contents.Film(self.file(node, kind), start, slow=slow, **view)
+            path = self.file(node, kind)
+            length = footage.length(path) if path.is_file() else math.inf
+            if length is None:
+                self.wrong(
+                    node,
+                    f"'{node.value}' is not a film that ffmpeg can read",
+                    "Use MP4, WebM or GIF. For a photo write picture: instead of film:",
+                )
+            elif start >= length:
+                self.wrong(d["from"], f"the film has only {length:.1f} s, from is {start:g}", "Write a smaller number.")
+            return contents.Film(path, start, slow=slow, **view)
         if kind == "picture":
             path = self.file(node, kind)
             if path.is_file():
-                try:
-                    Image.open(path).close()
-                except UnidentifiedImageError:
-                    self.wrong(
-                        node,
-                        f"'{node.value}' is not a picture that can be read",
-                        "Use PNG, JPEG or WebP. For a film write film: instead of picture:",
-                    )
+                self.picture(node, path)
             return contents.Picture(path, **view)
         if kind == "list":
             return self.listing(node, d.get("choose"))
@@ -443,13 +467,16 @@ class _Reader:
             self.wrong(node, "steps is empty", "Write one step on every line: - open: about")
             return
         opened = list(scene.already_open)
-        lost = False  # a window that could not be opened would only cause more mistakes further down
+        lost = (
+            False  # after a step that cannot be done nobody knows which windows are open: no mistakes that only follow
+        )
         for item in node.value:
             line = item.start_mark.line + 1
             d = self.mapping(item, "a step", set(STEPS), "- open: about")
             if len(d) != 1:
                 if len(d) > 1:
                     self.wrong(item, "one step does two things", "Give every one its own line with a dash.")
+                lost = True
                 continue
             kind, value = next(iter(d.items()))
             step = Step(kind, line)
@@ -472,6 +499,7 @@ class _Reader:
                             f"no open window has a button '{step.button}'",
                             "Open a dialog with this button in a step before.",
                         )
+                    lost = True
                     continue
                 opened.remove(step.window)
             else:
@@ -483,27 +511,36 @@ class _Reader:
                         continue
                     named = parts["window"]
                 step.window = self.text(named, kind)
-                if step.window not in scene.windows:
-                    self.wrong(
-                        named, f"there is no window '{step.window}'", self.nearest(step.window, tuple(scene.windows))
-                    )
+                if not self.find(named, step.window, scene):
                     lost = True
                     continue
                 is_open = step.window in opened
-                if kind in {"open", "start"} and is_open:
-                    self.wrong(
-                        named,
-                        f"window '{step.window}' is already open",
-                        f"Close it before, or bring it to the front with focus: {step.window}",
-                    )
+                if is_open == (kind in {"open", "start"}):
+                    if lost:
+                        pass
+                    elif is_open:
+                        self.wrong(
+                            named,
+                            f"window '{step.window}' is already open",
+                            f"Close it before, or bring it to the front with focus: {step.window}",
+                        )
+                    else:
+                        self.wrong(
+                            named,
+                            f"window '{step.window}' is not open here",
+                            f"Put this line before it: - open: {step.window}",
+                        )
                     continue
-                if kind not in {"open", "start"} and not is_open:
-                    self.wrong(
-                        named,
-                        f"window '{step.window}' is not open here",
-                        f"Put this line before it: - open: {step.window}",
-                    )
-                    continue
+                if kind == "start":
+                    rows = sum(w.kind != "dialog" for w in scene.windows.values())
+                    if scene.windows[step.window].kind == "dialog":
+                        self.wrong(named, "a dialog is not in the start menu", f"Write - open: {step.window}")
+                        continue
+                    if widgets.menu_box(scene.size[1], rows).y < 0:
+                        self.wrong(
+                            named, f"a start menu with {rows} rows is higher than the desktop", "Write open: instead."
+                        )
+                        continue
                 if kind == "drag":
                     b = scene.windows[step.window].box
                     x, y = self.pair(parts["to"], "to", 0, 1600, (b.x, b.y))
@@ -529,35 +566,53 @@ def _is_number(value: str) -> bool:
     return True
 
 
+SAME_LEVEL = "Give lines of the same level the same number of spaces, two more for every level."
+QUOTES = 'Put the text in quotes: dialog: "Go on?"'
+# What the parser of YAML says, what is usually wrong there, and what helps.
+SYNTAX = (
+    (
+        "expected ',' or",
+        "the brackets are not finished, or a text in them has a special sign",
+        'Close them. A text with ? : , or # needs quotes: dialog: "Go on?"',
+    ),
+    ("found '<scalar>'", "there is something behind the closing quote", "Put the whole text in double quotes."),
+    ("<block end>", "the line does not begin as deep as the others of its group", SAME_LEVEL),
+    ("mapping values", "there is a second colon in this line", 'Put the text in quotes: title: "Notes: today"'),
+    ("sequence entries", "a dash stands behind a colon", "Put the text in quotes, or begin a new line for a list."),
+    ("cannot start any token", "the text begins with a special sign of YAML", QUOTES),
+    ("alphabetic or numeric", "the text begins with a special sign of YAML", QUOTES),
+    ("undefined alias", "the text begins with a special sign of YAML", QUOTES),
+    ("a comment or a line break", "the text begins with a special sign of YAML", QUOTES),
+)
+
+
+def _depth(row: str) -> int:
+    return len(row) - len(row.lstrip())
+
+
 def _syntax(error: yaml.MarkedYAMLError, written: str) -> Mistake:
     """The parser of YAML says where it stopped. This says what is usually wrong there."""
     mark = error.problem_mark or error.context_mark
-    line = mark.line + 1 if mark else 1
-    rows = written.split("\n")
+    line, said, rows = mark.line + 1 if mark else 1, error.problem or "", written.split("\n")
     row = rows[line - 1] if line <= len(rows) else ""
-    if "\t" in row[: len(row) - len(row.lstrip())]:
+    before = next((n for n in range(line - 1, 0, -1) if rows[n - 1].strip()), 1)
+    if "\t" in row[: _depth(row)]:
         return Mistake(line, "the line begins with a tab", "YAML knows only spaces: use two spaces for every level.")
-    if "expected ',' or" in (error.problem or ""):
-        return Mistake(
-            line,
-            "the brackets in this line are not finished, or a text in them has a special sign",
-            'Close them, and put texts with ? : , or # in quotes: dialog: "Go on?"',
-        )
-    if "mapping values are not allowed" in (error.problem or ""):
-        return Mistake(
-            line,
-            "there is a second colon in this line, or the line before is not finished",
-            'Put a text with a colon in quotes: title: "Notes: today"',
-        )
-    if "could not find expected ':'" in (error.problem or ""):
-        return Mistake(
-            max(1, line - 1), "there is a line without a colon", "Write 'name: value', with a space behind the colon."
-        )
-    return Mistake(
-        line,
-        error.problem or "this is not YAML",
-        "Look at the spaces at the beginning of this line and at brackets and quotes that are not closed.",
-    )
+    if "expected ',' or" in said and error.context_mark:
+        line = error.context_mark.line + 1  # where the bracket was opened
+    if "end of stream" in said and error.context_mark:
+        return Mistake(error.context_mark.line + 1, "a quote is opened here and not closed", "Write the closing quote.")
+    if "mapping values" in said and re.match(r"\s*(- )?\w+:\S", rows[before - 1]):
+        return Mistake(before, "there is no space behind the colon", "Write 'name: value', with a space.")
+    if "mapping values" in said and _depth(row) > _depth(rows[before - 1]):
+        return Mistake(line, "the line begins deeper than the one above it, which has a value already", SAME_LEVEL)
+    if "could not find expected ':'" in said:
+        remedy = "Write 'name: value', with a space behind the colon. A text after | begins two spaces deeper."
+        return Mistake(before, "there is a line without a colon", remedy)
+    for part, problem, remedy in SYNTAX:
+        if part in said:
+            return Mistake(line, problem, remedy)
+    return Mistake(line, said or "this is not YAML", "Look at the spaces at its beginning, at brackets and at quotes.")
 
 
 def load(path: str | Path) -> Scene:
@@ -594,34 +649,29 @@ def load(path: str | Path) -> Scene:
     if "desktop" in top:
         reader.desktop(top["desktop"], scene)
     nodes: dict[str, dict[str, yaml.Node]] = {}
-    whole = True
-    for name, node in (
-        reader.mapping(top["windows"], "windows", None, "about: {text: Hello}") if "windows" in top else {}
-    ).items():
+    windows = reader.mapping(top["windows"], "windows", None, "about: {text: Hello}") if "windows" in top else {}
+    if windows:
+        reader.names = tuple(windows)
+    elif isinstance(top.get("windows"), yaml.MappingNode):
+        reader.wrong(top["windows"], "windows is empty", "Write at least one: about: {text: Hello}")
+    for name, node in windows.items():
         made = reader.window(name, node)
-        if made is None:
-            whole = False
-        else:
+        if made:
             scene.windows[name], nodes[name] = made
     for window in scene.windows.values():
         if isinstance(window.content, contents.Film):
             window.content.fps = scene.fps
     reader.place(scene, nodes)
-    if whole:  # a window that could not be read would only cause a second mistake here
-        if "already_open" in top:
-            for n, name in zip(
-                top["already_open"].value
-                if isinstance(top["already_open"], yaml.SequenceNode)
-                else [top["already_open"]],
-                reader.texts(top["already_open"], "already_open"),
-                strict=True,
-            ):
-                if name in scene.windows:
-                    scene.already_open.append(name)
-                else:
-                    reader.wrong(n, f"there is no window '{name}'", reader.nearest(name, tuple(scene.windows)))
-        if "steps" in top:
-            reader.steps(top["steps"], scene)
+    if "already_open" in top:
+        node = top["already_open"]
+        names = zip(
+            node.value if isinstance(node, yaml.SequenceNode) else [node],
+            reader.texts(node, "already_open"),
+            strict=True,
+        )
+        scene.already_open = [name for n, name in names if reader.find(n, name, scene)]
+    if "steps" in top:
+        reader.steps(top["steps"], scene)
     if reader.mistakes:
         raise SceneError(str(path), reader.mistakes)
     return scene

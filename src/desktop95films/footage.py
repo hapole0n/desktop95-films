@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+import re
 import subprocess
 from pathlib import Path
 
@@ -23,6 +25,16 @@ def photo(path: Path, w: int, h: int, focus: tuple[float, float] = (0.5, 0.5), z
     y = max(0.0, min(im.height * focus[1] - cut_h / 2, im.height - cut_h))
     box = (x, y, min(im.width, x + cut_w), min(im.height, y + cut_h))
     return np.asarray(im.resize((out_w, out_h), Image.Resampling.LANCZOS, box=box))
+
+
+def length(path: Path) -> float | None:
+    """Seconds of a film, infinite when the file does not say it, None when ffmpeg finds no film in it."""
+    done = subprocess.run([find_ffmpeg(), "-hide_banner", "-i", str(path)], capture_output=True, check=False)
+    said = done.stderr.decode(errors="replace")
+    if "Video:" not in said:
+        return None
+    found = re.search(r"Duration: (\d+):(\d+):([\d.]+)", said)
+    return 3600 * int(found[1]) + 60 * int(found[2]) + float(found[3]) if found else math.inf
 
 
 def film(

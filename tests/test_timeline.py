@@ -103,6 +103,30 @@ def test_pressed_button_is_seen_in_a_film_too():
     assert (before[y, x] == alone.scene.theme.white).all()
 
 
+def test_notes_warn_about_a_click_on_a_covered_window(tmp_path):
+    file = tmp_path / "s.yaml"
+    scene = """\
+windows:
+  low: {text: Below, at: [90, 30], size: [200, 120]}
+  top: {text: Above, at: [200, 10], size: [200, 200]}
+steps:
+  - open: low
+  - open: top
+  - wait: 1
+"""
+    for steps, notes in (
+        ("  - close: low\n", ["window 'low' lies under 'top' when it is clicked: add '- focus: low' before."]),
+        ("  - focus: low\n  - close: low\n", []),
+        ("  - close: top\n  - close: low\n", []),
+        ("  - drag: {window: top, to: [0, 0]}\n  - close: low\n", []),
+    ):
+        file.write_text(scene + steps, encoding="utf-8")
+        assert Timeline(load(file)).notes() == notes, steps
+    hidden = scene.replace("[200, 10]", "[0, 0]") + "  - close: low\n  - open: low\n"
+    file.write_text(hidden, encoding="utf-8")
+    assert Timeline(load(file)).notes() == ["shortcut 'low' lies under 'top' when it is clicked: use '- start: low'."]
+
+
 def test_frames_can_be_drawn_in_any_order():
     a, b = Movie(load(KIT)), Movie(load(KIT))
     last = a.frame(len(a) - 1)

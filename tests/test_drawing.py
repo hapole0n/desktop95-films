@@ -115,8 +115,19 @@ def test_schemes_can_be_read(name):
         (t.label, t.desk),
         (t.bar, t.field),
         (t.phosphor, t.screen),
+        (t.ink, t.light),  # a pressed button
     ):
         assert theme.contrast(ink, ground) >= 4.5, (name, ink, ground)
+
+
+def test_title_of_a_window_in_the_background_can_be_seen():
+    """It is weaker than the active title in every scheme, but it does not disappear."""
+    for name, t in theme.SCHEMES.items():
+        weak, strong = theme.contrast(t.asleep, t.shadow), theme.contrast(t.bartext, t.bar)
+        assert (2 if name == "teal" else 3) <= weak < strong, name
+    c = Canvas(200, 40, theme.SCHEMES["amber"])
+    widgets.title_bar(c, Box(0, 0, 200, 18), "release.txt", active=False)
+    assert c.theme.asleep in {tuple(p) for p in np.asarray(c.image).reshape(-1, 3).tolist()}
 
 
 @pytest.mark.parametrize("second", [2.0, 5.3, 6.5, 9.0, 9.7, 12.5])
