@@ -1,0 +1,41 @@
+desktop:
+  size: [840, 440]
+  clock: "09:41"
+
+windows:
+  about:
+    title: about.txt
+    at: [92, 12]
+    size: [330, 176]
+    text: |
+      # Nela Brook
+      I map small rivers from the air.
+      14 surveys, 212 km of water, one kite.
+      The maps are free, take one.
+  flight:
+    title: survey_14.avi
+    at: [352, 50]
+    size: [474, 340]
+    film: media/river.mp4
+  gauge:
+    title: water level, m
+    at: [92, 206]
+    size: [300, 190]
+    plot: media/level.csv
+    status: [Mill bridge, 14 days]
+  publish:
+    dialog: Survey 14 is ready. Send the map to the village?
+    buttons: [Send, Later]
+    icon: map
+
+steps:
+  - open: about
+  - wait: typed
+  - open: flight
+  - wait: 5
+  - open: gauge
+  - wait: 3.5
+  - open: publish
+  - wait: 1
+  - click: Send
+  - wait: 2.5
