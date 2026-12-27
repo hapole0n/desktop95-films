@@ -11,7 +11,7 @@ import numpy as np
 
 from . import footage, widgets
 from .canvas import Box, Canvas
-from .text import LINE, width, wrap
+from .text import LINE, heading, width, wrap
 
 BAR = 16  # width of a scroll bar
 PLAYER_BAR = 25  # height of the controls under a film
@@ -39,7 +39,7 @@ class Page(Content):
     lines: list[str]
     style: str = "ui"
     speed: float = 30.0
-    heading: bool = True  # False for code, where # begins a comment
+    headings: bool = True  # False for code, where # begins a comment
     size = (330, 190)
     icon = "notepad"
 
@@ -47,7 +47,10 @@ class Page(Content):
         """Pairs of text and style, broken so that they fit into the window."""
         out = []
         for line in self.lines:
-            style, line = ("heading", line[2:]) if self.heading and line.startswith("# ") else (self.style, line)
+            style = self.style
+            if self.headings and line.startswith("# "):
+                line = line[2:]
+                style = heading(line)
             out += [(part, style) for part in wrap(line, style, room.w - BAR - 16)]
         return out
 
@@ -74,9 +77,8 @@ class Page(Content):
             first += 1
         y = inner.y + 4
         for text, style in typed[first:]:
-            c.text(
-                inner.x + 7, y + (0 if style != "heading" else 1), text, style, t.bar if style == "heading" else t.ink
-            )
+            large = style.startswith("heading")
+            c.text(inner.x + 7, y + large, text, style, t.bar if large else t.ink)
             y += LINE[style]
         if left < 0 or age % 1 < 0.6:
             text, style = typed[-1]

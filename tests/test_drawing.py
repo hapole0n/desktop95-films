@@ -84,6 +84,13 @@ def test_wrapped_text_fits():
     assert "".join(rows).replace(" ", "") == "Alonglinewithaveryveryverylongwordthatdoesnotfitinside"
 
 
+def test_heading_with_letters_that_the_pixel_font_does_not_have():
+    assert text.heading("Mill Bridge") == "heading"
+    for name in ("Łukasz Żak", "Привіт", "Ελλάδα"):
+        assert text.heading(name) == "heading2"
+        assert all(text.has_glyph(char, "heading2") for char in name)
+
+
 def test_code_keeps_its_indentation():
     assert text.wrap("    size: [1, 2]", "mono", 400) == ["    size: [1, 2]"]
 

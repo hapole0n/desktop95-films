@@ -16,9 +16,9 @@ STYLES = {
     "monobold": ("LiberationMono-Bold.ttf", 12),
     "terminal": ("VT323-Regular.ttf", 16),
     "heading": ("Jersey10-Regular.ttf", 30),
-    "banner": ("Jersey10-Regular.ttf", 50),
+    "heading2": ("LiberationSans-Bold.ttf", 22),  # for letters that the font of the headings does not have
 }
-LINE = {"ui": 16, "bold": 16, "small": 14, "mono": 16, "monobold": 16, "terminal": 16, "heading": 30, "banner": 46}
+LINE = {"ui": 16, "bold": 16, "small": 14, "mono": 16, "monobold": 16, "terminal": 16, "heading": 30, "heading2": 30}
 
 
 @lru_cache(None)
@@ -42,6 +42,11 @@ def has_glyph(char: str, style: str) -> bool:
     f = font(style)
     box, missing = f.getmask(char, "1"), f.getmask("\U0010fffd", "1")
     return box.size != missing.size or bytes(box) != bytes(missing)
+
+
+def heading(line: str) -> str:
+    """The style for a heading: pixel letters, or Liberation Sans when one of them is missing there (ł, я, ω)."""
+    return "heading" if all(has_glyph(char, "heading") for char in line) else "heading2"
 
 
 def wrap(line: str, style: str, room: int) -> list[str]:

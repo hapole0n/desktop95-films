@@ -53,6 +53,7 @@ def test_good_scene_is_read(tmp_path):
         ("    text: Hello", "    text: Hello\n    plot: [1, 2]", 5, "has text and plot", "exactly one"),
         ("    text: Hello", "    text: Hello\n    text: Again", 6, "stands twice", "Delete one"),
         ("    text: Hello", '    text: "\u4f60\u597d"', 5, "font has no letter", "Use other letters"),
+        ("    text: Hello", '    text: Hello\n    title: "\u4f60"', 6, "font has no letter", "Use other letters"),
         ("    at: [90, 10]", "    at: [500, 10]", 6, "ends at 830, 200", "at: [310, 142]"),
         ("    at: [90, 10]", "    at: 90", 6, "needs two numbers", "square brackets"),
         ("    at: [90, 10]", "    size: [90, ten]", 6, "size is 'ten'", "Write a number from 60 to 1600"),

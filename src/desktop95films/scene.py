@@ -29,6 +29,18 @@ EXTRA = {
     "dialog": {"buttons"},
     "progress": {"seconds"},
 }
+FONTS = {
+    "title": "bold",
+    "label": "small",
+    "status": "small",
+    "menu": "ui",
+    "dialog": "ui",
+    "buttons": "ui",
+    "progress": "ui",
+    "list": "mono",
+    "clock": "ui",
+    "start": "bold",
+}
 STEPS = {
     "open": "open: about",
     "start": "start: about",
@@ -134,6 +146,8 @@ class _Reader:
 
     def text(self, node: yaml.Node, what: str) -> str:
         if isinstance(node, yaml.ScalarNode) and node.value.strip():
+            if what in FONTS:
+                self.letters(node, node.value, FONTS[what])
             return node.value
         self.wrong(
             node,
@@ -290,7 +304,9 @@ class _Reader:
                         d["font"], f"there is no font '{style}'", self.nearest(style, ("ui", "mono", "terminal"))
                     )
                     style = "ui"
-            self.letters(node, "\n".join(lines), style)
+            headings = [x[2:] for x in lines if x.startswith("# ")] if kind == "text" else []
+            self.letters(node, "".join(headings), "heading2")
+            self.letters(node, "".join(x for x in lines if x[2:] not in headings), style)
             return contents.Terminal(lines, **speed) if kind == "terminal" else contents.Page(lines, style, **speed)
         if kind == "code":
             return self.code(node, **speed)
@@ -332,7 +348,7 @@ class _Reader:
             self.wrong(node, f"'{node.value}' is not a text file", "Give the name of a file with code, saved as UTF-8.")
             return None
         self.letters(node, "".join(lines), "mono")
-        return contents.Page(lines, "mono", heading=False, **speed)
+        return contents.Page(lines, "mono", headings=False, **speed)
 
     def letters(self, node: yaml.Node, written: str, style: str) -> None:
         """Letters that the font does not have would become empty boxes."""
