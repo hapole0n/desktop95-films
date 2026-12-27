@@ -41,7 +41,7 @@ windows:
     at: [366, 184]
     size: [466, 300]
     film: media/river.mp4
-    from: 6
+    from: 4
   list:
     title: "list:"
     at: [88, 338]

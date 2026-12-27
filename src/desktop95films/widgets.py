@@ -8,8 +8,10 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from PIL import Image, ImageDraw
+
 from .canvas import Box, Canvas
-from .text import shorten, width
+from .text import font, shorten, width
 
 TITLE = 18
 TASKBAR = 28
@@ -254,12 +256,9 @@ def start_menu(c: Canvas, items: Sequence[tuple[str, str]], chosen: int | None, 
     b = menu_box(c.h, len(items))
     raised(c, b)
     c.rect(Box(b.x + 3, b.y + 3, 19, b.h - 6), t.bar)
-    y = b.bottom - 6
-    for char in name:
-        if y < b.y + 18:
-            break
-        y -= 13
-        c.text(b.x + 12, y, char, "bold", t.bartext, "ma")
+    strip = Image.new("1", (b.h - 14, 16))
+    ImageDraw.Draw(strip).text((0, 1), shorten(name, "bold", b.h - 14), font=font("bold"), fill=1)
+    c.image.paste(t.bartext, (b.x + 4, b.y + 7), strip.transpose(Image.Transpose.ROTATE_90))
     for i, (icon, label) in enumerate(items):
         row = menu_row(c.h, len(items), i)
         if i == chosen:

@@ -162,6 +162,11 @@ def faults() -> dict:
                 for i, f in played(path, len(dawn), dawn.fps, 1)
             ]
             out[f"webp_{name}"] = {"bytes": path.stat().st_size, "sky_error_by_frame": sky}
+        river = Part(Movie(load(ROOT / "examples" / "header.yaml")), 60, 40)
+        for name, every in (("complete_frames", 1), ("partial_frames", 30)):
+            path = Path(folder) / f"river_{name}.webp"
+            encode.write_webp(river, path, every=every)
+            out[f"webp_{name}"]["bytes_of_the_river_film"] = path.stat().st_size
         path, part = Path(folder) / "a.avif", Part(Movie(load(ROOT / "examples" / "release.yaml")), 40, 5)
         chain = encode.TO_YUV.format(range="pc", pixels="yuv420p")
         options = ["-color_primaries", "bt709", "-color_trc", "iec61966-2-1", "-colorspace", "bt709"]

@@ -158,7 +158,7 @@ class Timeline:
         opened = self.t - CLICK / 2
         names = self.menu_names()
         row = widgets.menu_row(h, len(names), names.index(step.window))
-        self._go((row.x + 60, row.y + 14))
+        self._go((row.x + 128, row.y + 14))
         self._press()
         self.menus.append((opened, self.t))
         self._appear(step.window, row)
