@@ -1,0 +1,83 @@
+# Eight of the nine kinds of windows, the ninth, code, is in header.yaml.
+# The title of each one is the setting that makes it.
+desktop:
+  size: [840, 520]
+  clock: "10:30"
+windows:
+  text:
+    title: "text:"
+    at: [88, 8]
+    size: [270, 168]
+    menu: [File, Edit, Help]
+    status: [ready, 4 lines]
+    text: |
+      # Mill Bridge
+      A page is typed letter by letter.
+      A line with # is a heading.
+      The view follows the last line.
+  terminal:
+    title: "terminal:"
+    at: [366, 8]
+    size: [280, 168]
+    terminal: |
+      $ rivermap survey/14
+      1204 photos read
+      level 1.84 m
+      $ rivermap --publish
+      done
+  picture:
+    title: "picture:"
+    at: [654, 8]
+    size: [178, 168]
+    picture: media/river.jpg
+    focus: [0.45, 0.6]
+  plot:
+    title: "plot:"
+    at: [88, 184]
+    size: [270, 146]
+    plot: media/level.csv
+    seconds: 3
+  film:
+    title: "film:"
+    at: [366, 184]
+    size: [466, 300]
+    film: media/river.mp4
+    from: 4
+  list:
+    title: "list:"
+    at: [88, 338]
+    size: [270, 146]
+    list:
+      - [Survey 12, Upper brook, 7 km]
+      - [Survey 13, Mill stream, 9 km]
+      - [Survey 14, Bystra, 12 km]
+    choose: [1, 2, 3]
+  progress:
+    title: "progress:"
+    at: [390, 372]
+    size: [280, 88]
+    progress: Sending 1204 photos
+    seconds: 3
+    shortcut: false
+  dialog:
+    title: "dialog:"
+    at: [520, 236]
+    size: [272, 112]
+    dialog: Send the map to the village?
+    buttons: [Send, Later]
+    icon: map
+steps:
+  - open: text
+  - open: terminal
+  - open: picture
+  - start: plot
+  - open: film
+  - open: list
+  - open: progress
+  - wait: 3
+  - open: dialog
+  - wait: 0.5
+  - click: Send
+  - close: progress
+  - focus: text
+  - wait: 2

@@ -1,0 +1,30 @@
+# A film for the top of a README. Draw it with: desktop95 render header.yaml header.webp
+desktop:
+  size: [840, 400]          # the file has twice as many pixels
+  scheme: teal              # teal, plum, dark or amber
+  clock: "09:41"
+
+windows:
+  about:
+    title: about.txt
+    size: [360, 200]
+    text: |
+      # Your name
+      One sentence about what you make.
+      One about what you are looking for.
+  build:
+    title: build
+    size: [380, 190]
+    at: [420, 160]
+    terminal: |
+      $ make test
+      48 passed
+      $ make release
+      done, version 1.2.0
+
+steps:
+  - open: about
+  - wait: typed
+  - open: build
+  - wait: typed
+  - wait: 2

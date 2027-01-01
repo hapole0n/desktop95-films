@@ -1,0 +1,351 @@
+{
+ "computer": "Linux x86_64, 2 cores, shared with other jobs",
+ "faults": {
+  "webp_complete_frames": {
+   "bytes": 620942,
+   "sky_error_by_frame": [
+    0.82,
+    0.84,
+    0.82,
+    0.79,
+    0.83,
+    0.83,
+    0.83,
+    0.8,
+    0.8,
+    0.81,
+    0.81,
+    0.81,
+    0.83,
+    0.82,
+    0.8,
+    0.82,
+    0.83,
+    0.82,
+    0.8,
+    0.8,
+    0.81,
+    0.81,
+    0.81,
+    0.82,
+    0.82,
+    0.82,
+    0.8,
+    0.8,
+    0.82,
+    0.8,
+    0.82,
+    0.81,
+    0.8,
+    0.81,
+    0.81,
+    0.83,
+    0.8,
+    0.81,
+    0.82,
+    0.83,
+    0.8,
+    0.81,
+    0.82,
+    0.83,
+    0.82,
+    0.8,
+    0.82,
+    0.83,
+    0.81,
+    0.81,
+    0.8,
+    0.83,
+    0.81,
+    0.8,
+    0.84,
+    0.83,
+    0.82,
+    0.82,
+    0.81,
+    0.81
+   ],
+   "bytes_of_the_river_film": 2320350
+  },
+  "webp_partial_frames": {
+   "bytes": 703048,
+   "sky_error_by_frame": [
+    0.82,
+    0.86,
+    0.96,
+    1.13,
+    1.33,
+    1.56,
+    1.8,
+    2.06,
+    2.32,
+    2.59,
+    2.87,
+    3.14,
+    3.42,
+    3.7,
+    3.98,
+    4.26,
+    4.54,
+    4.82,
+    5.1,
+    5.39,
+    5.67,
+    5.95,
+    6.23,
+    6.51,
+    6.8,
+    7.08,
+    7.36,
+    7.65,
+    7.93,
+    8.21,
+    0.82,
+    0.86,
+    0.96,
+    1.12,
+    1.31,
+    1.54,
+    1.79,
+    2.05,
+    2.31,
+    2.59,
+    2.87,
+    3.15,
+    3.43,
+    3.72,
+    4.0,
+    4.29,
+    4.58,
+    4.87,
+    5.16,
+    5.45,
+    5.74,
+    6.03,
+    6.32,
+    6.61,
+    6.9,
+    7.2,
+    7.49,
+    7.78,
+    8.08,
+    8.37
+   ],
+   "bytes_of_the_river_film": 1431752
+  },
+  "avif_setparams": {
+   "primaries": 1,
+   "transfer": 13,
+   "matrix": 1,
+   "desktop_colour": [
+    0,
+    129,
+    127
+   ]
+  },
+  "avif_options_only": {
+   "primaries": 2,
+   "transfer": 2,
+   "matrix": 1,
+   "desktop_colour": [
+    0,
+    129,
+    127
+   ]
+  },
+  "distance_between_letters_raqm": [
+   2,
+   3,
+   2,
+   3,
+   2,
+   3,
+   2,
+   3,
+   2,
+   2,
+   3
+  ],
+  "distance_between_letters_basic": [
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2,
+   2
+  ]
+ },
+ "quality": {
+  "avif 20": {
+   "bytes": 1508622,
+   "seconds_to_write": 7.4,
+   "desktop_error": 0.526,
+   "desktop_wrong_percent": 1.967,
+   "photo_psnr": 39.4
+  },
+  "avif 26": {
+   "bytes": 1092655,
+   "seconds_to_write": 8.6,
+   "desktop_error": 0.534,
+   "desktop_wrong_percent": 1.971,
+   "photo_psnr": 37.8
+  },
+  "avif 32": {
+   "bytes": 721386,
+   "seconds_to_write": 6.7,
+   "desktop_error": 0.545,
+   "desktop_wrong_percent": 1.973,
+   "photo_psnr": 35.9
+  },
+  "avif 38": {
+   "bytes": 446151,
+   "seconds_to_write": 5.1,
+   "desktop_error": 0.567,
+   "desktop_wrong_percent": 1.976,
+   "photo_psnr": 33.9
+  },
+  "avif 44": {
+   "bytes": 261790,
+   "seconds_to_write": 5.2,
+   "desktop_error": 0.594,
+   "desktop_wrong_percent": 2.001,
+   "photo_psnr": 32.1
+  },
+  "avif 50": {
+   "bytes": 153467,
+   "seconds_to_write": 5.8,
+   "desktop_error": 0.634,
+   "desktop_wrong_percent": 2.021,
+   "photo_psnr": 30.8
+  },
+  "webp 40": {
+   "bytes": 1704294,
+   "seconds_to_write": 31.9,
+   "desktop_error": 1.316,
+   "desktop_wrong_percent": 3.144,
+   "photo_psnr": 33.6
+  },
+  "webp 55": {
+   "bytes": 1987534,
+   "seconds_to_write": 22.3,
+   "desktop_error": 0.98,
+   "desktop_wrong_percent": 2.243,
+   "photo_psnr": 34.9
+  },
+  "webp 70": {
+   "bytes": 2320350,
+   "seconds_to_write": 21.3,
+   "desktop_error": 0.802,
+   "desktop_wrong_percent": 2.096,
+   "photo_psnr": 36.1
+  },
+  "webp 85": {
+   "bytes": 3246414,
+   "seconds_to_write": 38.4,
+   "desktop_error": 0.564,
+   "desktop_wrong_percent": 1.919,
+   "photo_psnr": 39.2
+  },
+  "gif": {
+   "bytes": 8027437,
+   "seconds_to_write": 31.6,
+   "desktop_error": 0.008,
+   "desktop_wrong_percent": 0.028,
+   "photo_psnr": 39.0
+  }
+ },
+ "files": {
+  "seconds": 10.5,
+  "frames": 105,
+  "size": [
+   1280,
+   680
+  ],
+  "ms_to_draw_a_frame": 14.6,
+  "files": {
+   "webp_lossless": {
+    "bytes": 18666,
+    "seconds_to_write": 1.4,
+    "desktop_error": 0.0,
+    "desktop_wrong_percent": 0.0
+   },
+   "avif": {
+    "bytes": 59067,
+    "seconds_to_write": 2.7,
+    "desktop_error": 0.701,
+    "desktop_wrong_percent": 1.575
+   },
+   "gif": {
+    "bytes": 140802,
+    "seconds_to_write": 5.8,
+    "desktop_error": 0.0,
+    "desktop_wrong_percent": 0.0
+   },
+   "gif_half": {
+    "bytes": 93160,
+    "seconds_to_write": 8.2
+   },
+   "avif_444": {
+    "bytes": 24959,
+    "seconds_to_write": 10.0,
+    "desktop_error": 0.479,
+    "desktop_wrong_percent": 0.0
+   }
+  }
+ },
+ "readme": {
+  "banner.avif": {
+   "bytes": 2429500,
+   "seconds": 15.9,
+   "size": [
+    1680,
+    880
+   ]
+  },
+  "banner.webp": {
+   "bytes": 3647650,
+   "seconds": 16.0,
+   "size": [
+    1680,
+    880
+   ]
+  },
+  "kinds.avif": {
+   "bytes": 2024006,
+   "seconds": 14.9,
+   "size": [
+    1680,
+    1040
+   ]
+  },
+  "kinds.webp": {
+   "bytes": 3882340,
+   "seconds": 15.0,
+   "size": [
+    1680,
+    1040
+   ]
+  },
+  "schemes.webp": {
+   "bytes": 86756,
+   "seconds": 10.5,
+   "size": [
+    2576,
+    1376
+   ]
+  }
+ },
+ "way": {
+  "python": "3.13.18",
+  "load_of_the_computer": 9.7,
+  "seconds_to_install": 13.6,
+  "seconds_to_new": 0.7,
+  "seconds_to_render": 3.4,
+  "bytes_of_header_webp": 15404
+ }
+}

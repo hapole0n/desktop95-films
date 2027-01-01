@@ -1,0 +1,50 @@
+# One window of every kind that needs no other file, for the golden pictures.
+desktop:
+  size: [640, 360]
+  clock: "10:30"
+windows:
+  about:
+    title: about.txt
+    at: [90, 8]
+    size: [300, 170]
+    menu: [File, Edit, Help]
+    status: [ready, line 1]
+    text: |
+      # Test page
+      The quick brown fox jumps over the lazy dog. Zażółć gęślą jaźń.
+      This line makes the page longer than the window,
+      so that the scroll bar has to move.
+      The end.
+  build:
+    at: [330, 40]
+    size: [300, 150]
+    terminal: |
+      $ make
+      24 passed
+  gauge:
+    at: [100, 180]
+    size: [240, 140]
+    plot: [[1, 5, 2, 8, 3], [2, 3, 3, 4, 6]]
+    seconds: 1
+  files:
+    at: [330, 196]
+    size: [300, 124]
+    list:
+      - [main.py, code, "2026"]
+      - [notes.txt, text, "2025"]
+    choose: [1, 2]
+  copy: {progress: Copying 24 files, seconds: 2, shortcut: false, at: [160, 120], size: [280, 90]}
+  ask: {dialog: "Copy the files to the disk?", buttons: [Yes, "No"], icon: disk}
+steps:
+  - open: about
+  - wait: 3
+  - start: build
+  - open: gauge
+  - open: files
+  - focus: build
+  - drag: {window: build, to: [300, 20]}
+  - open: ask
+  - click: "Yes"
+  - open: copy
+  - wait: typed
+  - close: copy
