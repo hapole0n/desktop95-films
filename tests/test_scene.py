@@ -107,6 +107,13 @@ def test_nothing_is_reported_that_only_follows(tmp_path):
     assert [m[0] for m in mistakes(tmp_path, GOOD.replace("windows:", "windows: 3\nwindow:"))] == [3, 4]
 
 
+def test_start_menu_has_to_fit_on_the_desktop(tmp_path):
+    text = "desktop: {size: [300, 240]}\nwindows:\n"
+    text += "".join(f"  w{i}: {{text: Hello, at: [150, 10], size: [120, 80]}}\n" for i in range(10))
+    ((line, problem, _),) = mistakes(tmp_path, text + "steps:\n  - start: w3\n")
+    assert (line, problem) == (14, "a start menu with 10 rows is higher than the desktop")
+
+
 def test_all_mistakes_at_once(tmp_path):
     text = (
         GOOD.replace("[640, 360]", "[640, wide]")

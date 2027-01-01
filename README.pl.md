@@ -232,7 +232,7 @@ kolory pozostaną właściwe. W nagłówku pliku zapisano, jakim wzorem policzon
 src/desktop95films/   theme, text, icons, canvas, widgets, contents,
                       scene, timeline, movie, footage, encode, cli
 examples/             trzy pliki scen, film i zdjęcie (tools/make_media.py)
-tests/                111 testów: komunikaty dla błędnych plików, piksele,
+tests/                112 testów: komunikaty dla błędnych plików, piksele,
                       obrazy wzorcowe, wskaźnik, odczytane pliki
 tools/                pomiary, obrazy na tej stronie
 ```

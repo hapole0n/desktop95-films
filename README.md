@@ -232,7 +232,7 @@ flat colours stay right. The file says in its header which formula made its colo
 src/desktop95films/   theme, text, icons, canvas, widgets, contents,
                       scene, timeline, movie, footage, encode, cli
 examples/             three scene files, film and photo (tools/make_media.py)
-tests/                111 tests: messages for wrong files, single pixels,
+tests/                112 tests: messages for wrong files, single pixels,
                       golden pictures, pointer, formats read back
 tools/                measurements, pictures of this page
 ```
