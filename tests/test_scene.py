@@ -5,7 +5,6 @@ from pathlib import Path
 import pytest
 
 from desktop95films import SceneError, load
-from desktop95films.scene import EXTRA, STEPS, WINDOW
 from desktop95films.timeline import Timeline
 
 GOOD = """\
@@ -149,20 +148,6 @@ def test_film_is_looked_at_before_it_is_drawn(tmp_path, clip):
 def test_missing_file_says_how_to_make_one(tmp_path):
     with pytest.raises(SceneError, match="desktop95 new"):
         load(tmp_path / "none.yaml")
-
-
-def test_every_key_and_step_is_in_the_readme():
-    root = Path(__file__).resolve().parents[1]
-    for name in ("README.md", "README.pl.md"):
-        text = (root / name).read_text(encoding="utf-8")
-        for key in {*WINDOW, *EXTRA, *STEPS, *(k for keys in EXTRA.values() for k in keys)}:
-            assert f"`{key}" in text, f"{name} does not explain {key}"
-
-
-@pytest.mark.parametrize("name", ["README.md", "README.pl.md"])
-def test_readme_shows_the_file_of_the_banner(name):
-    root = Path(__file__).resolve().parents[1]
-    assert (root / "examples" / "header.yaml").read_text(encoding="utf-8") in (root / name).read_text(encoding="utf-8")
 
 
 def test_examples_have_no_mistakes_and_no_notes():

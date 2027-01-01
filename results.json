@@ -260,51 +260,92 @@
   }
  },
  "files": {
-  "release.yaml": {
-   "seconds": 10.5,
-   "frames": 105,
-   "size": [
-    1280,
-    680
-   ],
-   "ms_to_draw_a_frame": 76.1,
-   "files": {
-    "webp_lossless": {
-     "bytes": 18466,
-     "seconds_to_write": 7.7,
-     "desktop_error": 0.0,
-     "desktop_wrong_percent": 0.0
-    },
-    "avif": {
-     "bytes": 58297,
-     "seconds_to_write": 9.3,
-     "desktop_error": 0.706,
-     "desktop_wrong_percent": 1.585
-    },
-    "gif": {
-     "bytes": 138837,
-     "seconds_to_write": 45.3,
-     "desktop_error": 0.0,
-     "desktop_wrong_percent": 0.0
-    },
-    "gif_half": {
-     "bytes": 91904,
-     "seconds_to_write": 59.6
-    },
-    "avif_444": {
-     "bytes": 24756,
-     "seconds_to_write": 37.3,
-     "desktop_error": 0.483,
-     "desktop_wrong_percent": 0.0
-    }
+  "seconds": 10.5,
+  "frames": 105,
+  "size": [
+   1280,
+   680
+  ],
+  "ms_to_draw_a_frame": 14.6,
+  "files": {
+   "webp_lossless": {
+    "bytes": 18666,
+    "seconds_to_write": 1.4,
+    "desktop_error": 0.0,
+    "desktop_wrong_percent": 0.0
+   },
+   "avif": {
+    "bytes": 59067,
+    "seconds_to_write": 2.7,
+    "desktop_error": 0.701,
+    "desktop_wrong_percent": 1.575
+   },
+   "gif": {
+    "bytes": 140802,
+    "seconds_to_write": 5.8,
+    "desktop_error": 0.0,
+    "desktop_wrong_percent": 0.0
+   },
+   "gif_half": {
+    "bytes": 93160,
+    "seconds_to_write": 8.2
+   },
+   "avif_444": {
+    "bytes": 24959,
+    "seconds_to_write": 10.0,
+    "desktop_error": 0.479,
+    "desktop_wrong_percent": 0.0
    }
-  },
-  "readme": {
-   "banner.avif": 2432352,
-   "banner.webp": 3649772,
-   "kinds.avif": 2023290,
-   "kinds.webp": 3882346,
-   "schemes.webp": 62286
   }
+ },
+ "readme": {
+  "banner.avif": {
+   "bytes": 2429500,
+   "seconds": 15.9,
+   "size": [
+    1680,
+    880
+   ]
+  },
+  "banner.webp": {
+   "bytes": 3647650,
+   "seconds": 16.0,
+   "size": [
+    1680,
+    880
+   ]
+  },
+  "kinds.avif": {
+   "bytes": 2024006,
+   "seconds": 14.9,
+   "size": [
+    1680,
+    1040
+   ]
+  },
+  "kinds.webp": {
+   "bytes": 3882340,
+   "seconds": 15.0,
+   "size": [
+    1680,
+    1040
+   ]
+  },
+  "schemes.webp": {
+   "bytes": 86756,
+   "seconds": 10.5,
+   "size": [
+    2576,
+    1376
+   ]
+  }
+ },
+ "way": {
+  "python": "3.13.18",
+  "load_of_the_computer": 9.7,
+  "seconds_to_install": 13.6,
+  "seconds_to_new": 0.7,
+  "seconds_to_render": 3.4,
+  "bytes_of_header_webp": 15404
  }
 }
