@@ -212,7 +212,7 @@ kolory pozostaną właściwe. W nagłówku pliku zapisano, jakim wzorem policzon
 | Za krótkie filmy | w pierwszym nagłówku każdy klip było widać przez 2,25 s | `check` ostrzega poniżej trzech sekund i wtedy, gdy tekst nie zdąży się napisać |
 | Nagłówki z pustymi kwadratami | pikselowa czcionka nagłówków nie ma ł, ż ani cyrylicy | taki nagłówek dostaje Liberation Sans, a `check` wymienia litery, których nie ma żadna czcionka |
 | Wciśnięty przycisk, którego nie było widać w żadnym filmie | klatka przed kliknięciem kasowała nazwę przycisku, dobrze było tylko na pojedynczych obrazach | nazwa należy do jednego otwarcia okna. Test rysuje tę samą klatkę osobno i po innych |
-| Komunikaty, które nikomu nie pomagają | jedna spacja za dużo dawała "expected <block end>, but found '<block mapping start>'" | `check` nazywa typowe pomyłki zwykłymi słowami: wcięcie, tabulator, cudzysłów, nawias, brak spacji |
+| Komunikaty, które nikomu nie pomagają | jedna spacja za dużo dawała `expected <block end>, but found '<block mapping start>'` | `check` nazywa typowe pomyłki zwykłymi słowami: wcięcie, tabulator, cudzysłów, nawias, brak spacji |
 
 ## Ograniczenia
 

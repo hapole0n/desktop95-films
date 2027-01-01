@@ -212,7 +212,7 @@ flat colours stay right. The file says in its header which formula made its colo
 | Films that were too short | in the first header every clip was seen for 2.25 s | `check` warns under three seconds and when a text is not finished |
 | Headings with empty boxes | the pixel font of the headings has no ł, ż or Cyrillic letters | such a heading takes Liberation Sans, `check` names letters that no font has |
 | A pressed button that no film showed | the frame before the click cleared the name of the button, only single pictures had it right | the name belongs to one showing of the window. A test draws the same frame alone and after others |
-| Messages that help nobody | one space too many gave "expected <block end>, but found '<block mapping start>'" | `check` names the usual slips in plain words: depth, tab, quote, bracket, missing space |
+| Messages that help nobody | one space too many gave `expected <block end>, but found '<block mapping start>'` | `check` names the usual slips in plain words: depth, tab, quote, bracket, missing space |
 
 ## Limits
 
