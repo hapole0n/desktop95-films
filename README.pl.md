@@ -12,7 +12,7 @@
 desktop95-films rysuje krótkie filmy z pulpitem komputera z 1995 roku, które można wstawić na początek README. Wystarczy jeden plik
 YAML z listą okien i kliknięć. Jedno polecenie robi z niego AVIF, WebP dla starszych przeglądarek i kod do wklejenia. Film powyżej ma
 159 klatek po 1680 x 880 pikseli i waży **2,4 MB**. Film bez zdjęć jest dużo mniejszy: 10 sekund w czterech zestawach kolorów zajmuje
-**87 kB**, bez żadnych strat. Oba filmy z tej strony są jako mp4 w [wydaniu](https://github.com/hapole0n/desktop95-films/releases/tag/v0.1.0).
+**87 kB**, bez żadnych strat. Dwa pierwsze filmy z tej strony są też w [wydaniu](https://github.com/hapole0n/desktop95-films/releases/tag/v0.1.0) jako mp4.
 
 ## Plik, z którego powstał ten film
 

@@ -12,7 +12,7 @@
 desktop95-films draws short films of a computer desktop from 1995 for the top of a README. You write one YAML file: which windows
 there are and what is clicked. One command makes an AVIF, a WebP for old browsers and the code to paste. The film above has
 159 frames of 1680 x 880 pixels and weighs **2.4 MB**. A film without photos is much smaller: 10 seconds in four colour schemes are
-**87 kB**, without any loss. As mp4 both films of this page are in the [release](https://github.com/hapole0n/desktop95-films/releases/tag/v0.1.0).
+**87 kB**, without any loss. The first two films of this page are in the [release](https://github.com/hapole0n/desktop95-films/releases/tag/v0.1.0) as mp4.
 
 ## The file that made the film
 
